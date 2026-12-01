@@ -1,0 +1,26 @@
+# PowerPoint decks: ignore generated outputs & Office lock files, keep base FSU template only
+*.pptx
+!Slidedeck.pptx
+~$*
+
+# Reproducible graphics & rendered previews (regenerated via render_graphics.py)
+assets/
+planning/slides_preview/
+
+# Exported slide artifacts
+*.pdf
+
+# Python & uv caches / environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# macOS & IDE clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
