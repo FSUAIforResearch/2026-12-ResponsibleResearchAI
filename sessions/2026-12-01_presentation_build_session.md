@@ -1,11 +1,11 @@
 # Session History Summary — Responsible Use of AI Presentation Build
 
-- **Date:** December 1–2, 2026 (2026-12-01 12:47–14:23 EST; summary archived 2026-12-02 10:45 EST)
+- **Date:** December 1–2, 2026 (2026-12-01 12:47–14:23 EST; follow-up & OSF sunset revision 2026-12-02 10:45–13:15 EST)
 - **Human Author / Reviewer:** Mike
 - **AI Assistant / Environment:** Antigravity CLI (Gemini)
 - **Goal:** Create Mike's 10-minute segment (*Process of Research & AI-Integrated Methods*) and afternoon case study facilitation materials for the Dec 7, 2026 **Responsible Use of AI in Research** workshop, preserving the FSU Creative Theme from [Slidedeck.pptx](../Slidedeck.pptx).
 - **Related Planning Trail:** [planning/01_implementation_plan_initial.md](../planning/01_implementation_plan_initial.md), [planning/02_implementation_plan_graphic_redesign.md](../planning/02_implementation_plan_graphic_redesign.md), [planning/03_walkthrough_final.md](../planning/03_walkthrough_final.md)
-- **Baseline Git Commit:** `c31b22c` (`main`)
+- **Git Commits (`main`):** `c31b22c` (initial deck & planning archive), `3682e85` (session log & README), `6ce821d` (OSF Projects sunset updates)
 
 ---
 
@@ -21,7 +21,9 @@
 | **Dec 1, 13:38–13:52** | Graphic-Heavy Build v2 & Verification | Approved Plan v2; created [render_graphics.py](../render_graphics.py) (11 transparent 300-DPI vector graphics/UI mockups via `matplotlib` + `Pillow`), rebuilt [build_mike_deck.py](../build_mike_deck.py) and [mike_facilitator_guide.md](../mike_facilitator_guide.md). | Switched graphic font from `Helvetica Neue` to `DejaVu Sans` to eliminate 3 missing Unicode glyph warnings (`✓`, `↔`, `→`). Cut on-slide body text by ~75% (13–24 words on Slides 2–8). Visual inspection of all 10 rendered slides caught and fixed 5 micro-details (4-card right border margins, red strikethrough length, single-line kicker pills, chart label clearance, mini browser title padding). Documented in [03_walkthrough_final.md](../planning/03_walkthrough_final.md). |
 | **Dec 1, 14:15** | Planning Archive | Requested saving underlying planning artifacts as ordered Markdown files under `planning/`. | Exported chronological plans and walkthrough into `planning/01–03*.md` plus preview PNGs in `planning/slides_preview/`. |
 | **Dec 1, 14:17–14:23** | Git Initialization & Hygiene | Requested initializing a Git repository with a smart `.gitignore` (excluding bulky generated `.pptx` files). | **Human tracking decisions:** Ignore generated `*.pptx` (`!Slidedeck.pptx` exception keeps 624 KB base template), ignore reproducible `assets/` and `planning/slides_preview/`, add [README.md](../README.md), convert hardcoded `file:///Users/...` links to portable relative paths, and create initial commit `c31b22c` on `main`. |
-| **Dec 2, 10:45** | Session Archival | Requested saving a session history summary under `sessions/`. | Extracted exact timestamps from session transcript and created this summary (`sessions/2026-12-01_presentation_build_session.md`). |
+| **Dec 2, 10:45–10:49** | Session Archival | Requested saving a session history summary under `sessions/` and documenting it in [README.md](../README.md). | Extracted exact timestamps from session transcript, created this summary, updated [README.md](../README.md), and committed (`3682e85`). |
+| **Dec 2, 11:00** | OSF Versioning Q&A | Asked how OSF automatic file versioning works in detail. | Verified COS help docs (`help.osf.io`) on same-filename revision stacking, MD5/SHA-1/SHA-256 hashes, immutable registrations, and third-party add-on caveats. |
+| **Dec 2, 12:56–13:06** | Human Platform-Currency Catch & Deck Update | **Human review catch:** Flagged that OSF is sunsetting **OSF Projects** and no longer allowing new projects (citing MIT Libraries guidance). | Verified COS timeline (**Nov 16, 2026**: no new OSF Projects; **Feb 19, 2027**: existing projects go read-only; **OSF Registries**, **Preprints**, and existing public DOIs remain active) and FSU data management options (**FSU OneDrive/SharePoint**, **Zenodo**, **FSU DigiNole**). Updated Slide 4 Panel 3 (`Preregistration & Archival Repos`), Slide 5 (`GitHub → Zenodo (DOI)`), Slides 2 & 9 badges, Slide 8 speaker notes (keeping Than et al.'s persistent `osf.io/wg82k` link intact), and [mike_facilitator_guide.md](../mike_facilitator_guide.md). Rebuilt & visually verified all 4 modified slides; committed (`6ce821d`). |
 
 ---
 
@@ -34,6 +36,7 @@ Documenting where human judgment directly shaped, constrained, or corrected AI o
 3. **Graphic style constraint:** Explicitly chose pure crisp vector graphics and UI mockups over raster/generated illustrations for clarity and projector legibility.
 4. **Literature language check:** Caught and rejected a non-English Humanities source (*Conte, 2026*), ensuring all 5 cited 2025–2026 references are English-language, verifiable, and accessible to attendees.
 5. **Reproducible Git hygiene:** Decided to track only the lightweight FSU base template (`Slidedeck.pptx`), source scripts, and documentation while ignoring bulky generated binaries (`Slidedeck_Mike.pptx`, `assets/`, `planning/slides_preview/`).
+6. **Platform-currency catch (OSF Projects sunset):** Caught that COS ended new **OSF Projects** on Nov 16, 2026 (three weeks prior to the workshop), prompting a shift in Slides 2, 4, 5, 8, 9 and the facilitator guide to distinguish **OSF Registries** (still active for preregistration) from active institutional storage (**FSU OneDrive/SharePoint**) and permanent archival repositories (**Zenodo / FSU DigiNole**).
 
 ---
 
