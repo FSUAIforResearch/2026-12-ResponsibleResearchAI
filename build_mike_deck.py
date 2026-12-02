@@ -421,7 +421,7 @@ def build_slide_4(prs: Presentation) -> None:
 - You don't need programming tools to document AI responsibly. Four everyday options cover most workflows:
   1. Lightweight AI Use Log: a single shared Excel/Google Sheet table right in your project folder + PDF exports of key chats before they get buried.
   2. Word Track Changes & Google Docs Version History: name versions explicitly before and after an AI pass (e.g., v2_pre-AI → v3_human-reviewed) and keep author comments explaining edits.
-  3. Open Science Framework (OSF): free, non-technical preregistration, automatic file versioning (v1/v2/v3), and connectors to Google Drive, OneDrive, Dropbox, and GitHub.
+  3. Preregistration & Archival Repositories: Timely update—OSF stopped allowing new OSF Projects on Nov 16, 2026 (existing projects go read-only Feb 19, 2027), though OSF Registries remain active for preregistration. For active versioned files use FSU OneDrive/SharePoint (remembering data-security limits for PII/PHI), and archive frozen, citable snapshots with DOIs on Zenodo or FSU's DigiNole.
   4. Lab Notebooks (LabArchives, Notion, OneNote) & Qualitative Memos (NVivo, MAXQDA, Dedoose): keep your analytic rationale right next to the primary passage or bench note.
 - Now: these work great when YOU copy-paste from a chat window. What changes when AI edits your project files directly?""",
     )
@@ -449,7 +449,7 @@ def build_slide_5(prs: Presentation) -> None:
   1. Snapshots (Commits): save a checkpoint before and after every AI session.
   2. Sandboxes (Branches): let an agent test edits on a side branch without touching your verified main work.
   3. Redlines (Diffs): inspect every single line added (green) or removed (red) before accepting.
-- Point-and-click tools like GitHub Desktop, VS Code, or OSF ↔ GitHub mean zero command-line coding required.
+- Point-and-click tools like GitHub Desktop and VS Code mean zero command-line coding required—and linking GitHub to Zenodo automatically mints a permanent citable DOI on release (and protects your workflow from platform churn like the OSF Projects sunset).
 - Bridgeford et al. (2026, PLOS Comp Biol) highlight Git commits as an essential safety net so you can revert instantly when an AI agent goes astray.""",
     )
 
@@ -521,7 +521,8 @@ def build_slide_8(prs: Presentation) -> None:
         """[Timing: 5:55 – 6:50]
 - In Social Sciences, Than, Fan, Law, Nelson & McCall (2025) in Sociological Methods & Research ("Updating 'The Future of Coding'") systematically tested GPT-4, Llama 3, and Gemma against human hand-coding.
 - Look at the workflow on the left: humans build the gold-standard codebook, run benchmarked LLMs with documented prompts, and audit agreement code-by-code—flagging nuanced themes where human judgment must override the model (illustrated on the right).
-- Even better: they deposited the full replication package on OSF (osf.io/wg82k)—codebook, exact prompt templates, scripts, and agreement scores—so any reviewer can inspect how conclusions were reached.""",
+- Even better: they deposited the full replication package on OSF (osf.io/wg82k)—codebook, exact prompt templates, scripts, and agreement scores—so any reviewer can inspect how conclusions were reached.
+- Note for new studies starting today: existing public OSF archives like osf.io/wg82k remain permanently readable, while new projects should deposit the same 4-part replication package on Zenodo, FSU's DigiNole, or a disciplinary repo (e.g., ICPSR or QDR).""",
     )
 
 
@@ -572,7 +573,7 @@ def build_slide_9(prs: Presentation) -> None:
         """[Timing: 6:50 – 7:40 speaking | 7:40 – 10:00 Q&A]
 - Wrap up with four effortless habits:
   1. Decide Day 1 where AI is allowed and where the log lives.
-  2. Match the tool—Docs/OSF/notebooks for writing & qualitative work, Git for code & agentic tools.
+  2. Match the tool—Docs, OneDrive/SharePoint, archival repos (Zenodo/DigiNole), and notebooks for writing & qualitative work; Git for code & agentic tools.
   3. Log human verification, not just prompts.
   4. Keep the trail share-ready so Mary's stage (disclosure & research integrity) is painless.
 - Pause for ~2 minutes of clarificatory questions, then hand off to Mary.""",

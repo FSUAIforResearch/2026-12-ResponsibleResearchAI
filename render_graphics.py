@@ -237,7 +237,7 @@ def render_g2_memory_vs_trail():
         (GARNET, "Tool & Version", "Model + date"),
         (DARK_GOLD, "Role & Prompts", "Task boundaries"),
         (TEAL, "Human Check", "Verified edits"),
-        (SLATE, "Saved Trail", "Log / OSF / Git"),
+        (SLATE, "Saved Trail", "Log / Cloud / Git"),
     ]
     sw = 2.80
     gap = 0.24
@@ -428,24 +428,24 @@ def render_g4_ui_mockups():
     ax.text(x + 3.86, y + 1.44, "Author Comment", fontsize=8, fontweight="bold", color=DARK_GOLD, zorder=5)
     ax.text(x + 3.86, y + 1.08, "Edited AI copyedit\nback to original\nparticipant term.", fontsize=7.8, color=INK, va="center", zorder=5)
 
-    # --- 3. OPEN SCIENCE FRAMEWORK (OSF) UI ---
+    # --- 3. PREREGISTRATION & ARCHIVAL REPOSITORIES UI ---
     x, y = positions[2]
-    body_top = draw_window_chrome(ax, x, y, w, h, "3. Open Science Framework  (OSF Versioning)", TEAL)
+    body_top = draw_window_chrome(ax, x, y, w, h, "3. Preregistration & Archival Repos", TEAL)
     items = [
-        ("Preregistration", "Timestamped AI Plan", "LOCKED", GARNET, LIGHT_GARNET),
-        ("Codebook_v3.docx", "Auto file history", "v1  v2  v3", TEAL, LIGHT_TEAL),
-        ("Prompt_Appendix.pdf", "Shareable supplement", "PUBLIC", SLATE, LIGHT_SLATE),
+        ("OSF Registries", "Timestamped AI preregistration", "LOCKED", GARNET, LIGHT_GARNET),
+        ("FSU OneDrive / SharePoint", "Active files + version history", "ACTIVE", SLATE, LIGHT_SLATE),
+        ("Zenodo / FSU DigiNole", "Frozen archive & citable DOI", "v1 → v2 • DOI", TEAL, LIGHT_TEAL),
     ]
     for idx, (fname, fdesc, badge, bcol, bbg) in enumerate(items):
         iy = body_top - 0.48 - idx * 0.54
         rbox(ax, x + 0.18, iy - 0.14, w - 0.36, 0.44, fc=LIGHT_BG if idx % 2 else WHITE, ec=BORDER, lw=0.8, r=0.06, z=3)
         ax.add_patch(Circle((x + 0.42, iy + 0.08), 0.11, fc=bcol, ec="none", zorder=4))
-        ax.text(x + 0.64, iy + 0.14, fname, fontsize=8.6, fontweight="bold", color=INK, va="center", zorder=4)
+        ax.text(x + 0.64, iy + 0.14, fname, fontsize=8.5, fontweight="bold", color=INK, va="center", zorder=4)
         ax.text(x + 0.64, iy - 0.04, fdesc, fontsize=7.6, color=MUTED, va="center", zorder=4)
-        rbox(ax, x + 4.18, iy - 0.05, 1.28, 0.26, fc=bbg, ec=bcol, lw=0.9, r=0.08, z=4)
-        ax.text(x + 4.82, iy + 0.08, badge, fontsize=7.5, fontweight="bold", color=bcol, ha="center", va="center", zorder=5)
+        rbox(ax, x + 4.10, iy - 0.05, 1.36, 0.26, fc=bbg, ec=bcol, lw=0.9, r=0.08, z=4)
+        ax.text(x + 4.78, iy + 0.08, badge, fontsize=7.3, fontweight="bold", color=bcol, ha="center", va="center", zorder=5)
 
-    ax.text(x + 0.22, y + 0.14, "Links directly to Google Drive  •  OneDrive  •  Dropbox  •  GitHub", fontsize=8.0, fontweight="bold", color=TEAL, va="center", zorder=4)
+    ax.text(x + 0.22, y + 0.14, "Note: OSF Projects sunset Nov 2026 — use Registries + Zenodo / DigiNole", fontsize=7.7, fontweight="bold", color=TEAL, va="center", zorder=4)
 
     # --- 4. LAB NOTEBOOKS & QUALITATIVE MEMOS UI ---
     x, y = positions[3]
@@ -563,8 +563,8 @@ def render_g5_git_agentic():
     ax.text(
         rx + rw / 2,
         0.43,
-        "No command line needed:   GitHub Desktop   •   VS Code   •   OSF ↔ GitHub",
-        fontsize=8.8,
+        "No command line needed:   GitHub Desktop   •   VS Code   •   GitHub → Zenodo (DOI)",
+        fontsize=8.6,
         fontweight="bold",
         color=TEAL,
         ha="center",
@@ -822,7 +822,7 @@ def render_g9_habits_strip():
 
     habits = [
         (GARNET, "1. Decide Day 1", "Set boundaries early", "flag"),
-        (SLATE, "2. Match the Tool", "Docs / OSF  or  Git", "branch"),
+        (SLATE, "2. Match the Tool", "Docs / Cloud  or  Git", "branch"),
         (TEAL, "3. Log Verification", "Human check > prompt", "shield"),
         (DARK_GOLD, "4. Keep Trail Ready", "Easy disclosure later", "share"),
     ]

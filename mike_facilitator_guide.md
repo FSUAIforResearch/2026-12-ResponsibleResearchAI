@@ -13,8 +13,8 @@
 | **1** | Section Hero: Process & AI-Integrated Methods | 0:20 | 0:20 | Bridge from Bobby (*Inputs*) → **Mike (*Process*)** → Mary (*Outputs*). |
 | **2** | Memory Fades. Documentation Doesn't. | 0:45 | 1:05 | Untracked fog vs. real-time checkpoint trail + 4 icon stamps (*Tool, Role, Human Check, Saved Trail*). |
 | **3** | Track at Milestones, Not Keystrokes | 0:45 | 1:50 | 5-station lifecycle pathway + sweeping Teal *Human Verification* bar. |
-| **4** | Everyday Tracking Tools (No Code Required) | 1:00 | 2:50 | 4 flat-UI mockups: AI Use Log, Word Track Changes, OSF versioning, Lab Notebooks & Qualitative Memos. |
-| **5** | When AI Edits Your Files Directly: Enter Git | 1:15 | 4:05 | Chat (`1→1`) vs. Agent (`1→5 files`) + Git Branch Rail & Red/Green Diff UI + *Bridgeford et al. (2026)*. |
+| **4** | Everyday Tracking Tools (No Code Required) | 1:00 | 2:50 | 4 flat-UI mockups: AI Use Log, Word Track Changes, OSF Registries + OneDrive + Zenodo/DigiNole, Lab Notebooks & Qualitative Memos. *(Note: OSF Projects sunset Nov 16, 2026; existing projects go read-only Feb 19, 2027.)* |
+| **5** | When AI Edits Your Files Directly: Enter Git | 1:15 | 4:05 | Chat (`1→1`) vs. Agent (`1→5 files`) + Git Branch Rail & Red/Green Diff UI + `GitHub → Zenodo (DOI)` + *Bridgeford et al. (2026)*. |
 | **6** | **STEM** Literature Spotlight | 0:55 | 5:00 | `PromptLab` repo tree + Git safety-net commits + synthetic tests (*Sharpton et al. 2026; Bridgeford et al. 2026*). |
 | **7** | **Humanities** Literature Spotlight | 0:55 | 5:55 | 18th–19th c. archival transcription audit (1.8% CER / 3.5% WER) + DH disclosure gap (*Humphries et al. 2025; Ma et al. 2025*). |
 | **8** | **Social Sciences** Literature Spotlight | 0:55 | 6:50 | Hybrid human/LLM qualitative coding + code-by-code reliability chart + `osf.io/wg82k` (*Than et al. 2025*). |
@@ -48,7 +48,7 @@ Every example featured on Slides 5–8 is grounded in recent (2025–2026), Engl
 5. **Than, N., Fan, L., Law, T., Nelson, L. K., & McCall, L. (2025).** *Updating "The Future of Coding": Qualitative Coding with Generative Large Language Models.* **Sociological Methods & Research**, 54(3), 849–888.  
    - **DOI:** `10.1177/00491241251339188`  
    - **Open Replication Package:** `https://osf.io/wg82k`  
-   - **Talking Point:** Systematically compares GPT-4, Llama 3, and Gemma against human hand-coding, publishing the entire replication trail on OSF—codebooks, prompt templates, scripts, and code-by-code agreement metrics showing where human interpretive review remains essential.
+   - **Talking Point:** Systematically compares GPT-4, Llama 3, and Gemma against human hand-coding, publishing the entire replication trail on OSF—codebooks, prompt templates, scripts, and code-by-code agreement metrics showing where human interpretive review remains essential. *(Timely note: existing public OSF archives like `osf.io/wg82k` remain permanently readable; for new projects starting after Nov 16, 2026, deposit the same 4-part package on Zenodo, FSU DigiNole, or disciplinary repos like ICPSR/QDR.)*
 
 ---
 
@@ -62,7 +62,7 @@ Aligned with Jared's (JP's) three draft case studies on Slide 3 of [Slidedeck.pp
   1. *How do you verify "vibe-coded" simulation math?*
   2. *What Git / version trail backs a live public dashboard?*
 - **Follow-Up Probes:**
-  - *If Replit updates its underlying model or packages post-launch, how do you keep the published paper tied to a frozen snapshot (e.g., GitHub release or OSF deposit)?*
+  - *If Replit updates its underlying model or packages post-launch, how do you keep the published paper tied to a frozen snapshot (e.g., a GitHub release archived to Zenodo with a DOI, or FSU DigiNole)?*
   - *Would a short "Validation & Version History" tab on the public dashboard satisfy both Spencer Foundation and Oxford UP reviewers?*
 
 ### Case 2: Youth Mental Health Referral & Triage Chatbot
@@ -81,7 +81,7 @@ Aligned with Jared's (JP's) three draft case studies on Slide 3 of [Slidedeck.pp
   2. *How do you separate real interviews from composite cases?*
 - **Follow-Up Probes:**
   - *If a grad student runs a Claude Code session modifying three scripts overnight, how does the PI review the diff before trusting the results?*
-  - *How do you keep sensitive interview transcripts out of GitHub/OSF while still sharing verifiable scripts, de-identified prompt templates, and qualitative memos for NIH Data Management & Sharing expectations?*
+  - *How do you keep sensitive interview transcripts out of GitHub, Zenodo, or DigiNole while still sharing verifiable scripts, de-identified prompt templates, and qualitative memos for NIH Data Management & Sharing expectations?*
 
 ---
 
@@ -89,5 +89,5 @@ Aligned with Jared's (JP's) three draft case studies on Slide 3 of [Slidedeck.pp
 
 | Date | Project Stage | Tool & Version | Role / Task Boundary | Tracking Artifact / Snapshot | Human Verification & Edits |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `YYYY-MM-DD` | Design / Prep / Analysis / Drafting | e.g., `Claude Code (Sonnet 4)` or `Gemini 2.5 Pro` | What AI did (and did *not*) do | Link to Git commit, Docs version name, OSF file, or saved chat PDF | How you checked, tested, corrected, or overruled the output |
+| `YYYY-MM-DD` | Design / Prep / Analysis / Drafting | e.g., `Claude Code (Sonnet 4)` or `Gemini 2.5 Pro` | What AI did (and did *not*) do | Link to Git commit, Docs/OneDrive version, Zenodo/DigiNole DOI, or saved chat PDF | How you checked, tested, corrected, or overruled the output |
 | | | | | | |
