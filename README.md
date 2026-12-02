@@ -10,8 +10,8 @@ In keeping with the presentation's own core message, this repository tracks the 
 | :--- | :--- |
 | [initial_instructions.md](./initial_instructions.md) | Workshop run-of-show and facilitator topic assignments |
 | [Slidedeck.pptx](./Slidedeck.pptx) | Base FSU Creative Theme PowerPoint template (kept intact; used as input by `build_mike_deck.py`) |
-| [render_graphics.py](./render_graphics.py) | Generates 11 transparent 300-DPI flat-vector diagrams, icons, and UI mockups into `assets/` |
-| [build_mike_deck.py](./build_mike_deck.py) | Assembles the 10-slide presentation (`Slidedeck_Mike.pptx`) with paced speaker notes |
+| [render_icons.py](./render_icons.py) | Generates 24 standalone 64×64 vector SVG icons (plus transparent PNG fallbacks) into `assets/icons/` for OOXML `<asvg:svgBlip>` embedding |
+| [build_mike_deck.py](./build_mike_deck.py) | Assembles the 10-slide fully editable PowerPoint deck (`Slidedeck_Mike.pptx`) using native PowerPoint shapes, connectors, FSU theme color bindings, embedded SVG icons, and paced speaker notes |
 | [mike_facilitator_guide.md](./mike_facilitator_guide.md) | 10-minute pacing cue sheet, verified English-language literature sheet (DOIs & open repos), afternoon case study probes, and a copy-paste AI Use Log template |
 | [planning/](./planning/) | Chronological AI planning and walkthrough artifacts documenting how the presentation evolved |
 | [sessions/](./sessions/) | Session history summaries logging prompts, human course corrections, verified citations, and verification checks |
@@ -21,10 +21,10 @@ In keeping with the presentation's own core message, this repository tracks the 
 Requires [`uv`](https://docs.astral.sh/uv/) (Python dependencies are resolved automatically on run):
 
 ```bash
-# 1. Generate 300-DPI flat-vector graphics into assets/
-uv run --with matplotlib --with pillow python3 render_graphics.py
+# 1. Generate standalone SVG icons (+ transparent PNG fallbacks) into assets/icons/
+uv run --with resvg-py python3 render_icons.py
 
-# 2. Build Slidedeck_Mike.pptx from Slidedeck.pptx + assets/
+# 2. Build fully editable Slidedeck_Mike.pptx from Slidedeck.pptx + assets/icons/
 uv run --with python-pptx python3 build_mike_deck.py
 ```
 
@@ -33,5 +33,5 @@ This creates `Slidedeck_Mike.pptx` locally (ignored by `.gitignore` to keep the 
 ## What Is Intentionally Ignored
 
 - `*.pptx` (except `Slidedeck.pptx`): generated decks (`Slidedeck_Mike.pptx`) and Office lock files (`~$*`)
-- `assets/`: 300-DPI PNG graphics reproducible via `render_graphics.py`
+- `assets/`: standalone SVG/PNG icons reproducible via `render_icons.py`
 - `planning/slides_preview/`: rendered slide thumbnails used for visual verification

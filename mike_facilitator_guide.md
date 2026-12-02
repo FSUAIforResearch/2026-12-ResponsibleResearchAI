@@ -1,7 +1,7 @@
 # Facilitator Guide: Mike's Segment — Process of Research & AI-Integrated Methods
 
 **Workshop:** Responsible Use of AI in Research (Dec 7, 2026)  
-**Slide Deck:** [Slidedeck_Mike.pptx](./Slidedeck_Mike.pptx) (generated via [render_graphics.py](./render_graphics.py) + [build_mike_deck.py](./build_mike_deck.py) from the FSU template in [Slidedeck.pptx](./Slidedeck.pptx))  
+**Slide Deck:** [Slidedeck_Mike.pptx](./Slidedeck_Mike.pptx) (100% native editable shapes + embedded vector SVG icons, generated via [render_icons.py](./render_icons.py) + [build_mike_deck.py](./build_mike_deck.py) from the FSU template in [Slidedeck.pptx](./Slidedeck.pptx))  
 **Role in Run of Show:** Part 2 of 3 facilitator talks (**10 minutes maximum**, including clarificatory Q&A), bridging Bobby (*Inputs & Data Security*) and Mary (*Outputs & Research Misconduct*), followed by afternoon think-pair-share case study discussions (1:15–2:00pm).
 
 ---
@@ -11,7 +11,7 @@
 | Slide | Topic | Target Duration | Cumulative | Visual Anchor & Talking Focus |
 | :---: | :--- | :---: | :---: | :--- |
 | **1** | Section Hero: Process & AI-Integrated Methods | 0:20 | 0:20 | Bridge from Bobby (*Inputs*) → **Mike (*Process*)** → Mary (*Outputs*). |
-| **2** | Memory Fades. Documentation Doesn't. | 0:45 | 1:05 | Untracked fog vs. real-time checkpoint trail + 4 icon stamps (*Tool, Role, Human Check, Saved Trail*). |
+| **2** | Document AI Like Any Research Instrument | 0:45 | 1:05 | 1-to-1 *Standard Methods ↔ AI-Integrated Methods* comparison (4 rows) + bottom 4-trigger *Don't wait for:* strip (*Journal Disclosure, Model Drift, Team Handoff, Peer Review*). |
 | **3** | Track at Milestones, Not Keystrokes | 0:45 | 1:50 | 5-station lifecycle pathway + sweeping Teal *Human Verification* bar. |
 | **4** | Everyday Tracking Tools (No Code Required) | 1:00 | 2:50 | 4 flat-UI mockups: AI Use Log, Word Track Changes, OSF Registries + OneDrive + Zenodo/DigiNole, Lab Notebooks & Qualitative Memos. *(Note: OSF Projects sunset Nov 16, 2026; existing projects go read-only Feb 19, 2027.)* |
 | **5** | When AI Edits Your Files Directly: Enter Git | 1:15 | 4:05 | Chat (`1→1`) vs. Agent (`1→5 files`) + Git Branch Rail & Red/Green Diff UI + `GitHub → Zenodo (DOI)` + *Bridgeford et al. (2026)*. |
