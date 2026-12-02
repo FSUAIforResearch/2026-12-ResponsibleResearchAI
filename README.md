@@ -14,6 +14,7 @@ In keeping with the presentation's own core message, this repository tracks the 
 | [build_mike_deck.py](./build_mike_deck.py) | Assembles the 10-slide presentation (`Slidedeck_Mike.pptx`) with paced speaker notes |
 | [mike_facilitator_guide.md](./mike_facilitator_guide.md) | 10-minute pacing cue sheet, verified English-language literature sheet (DOIs & open repos), afternoon case study probes, and a copy-paste AI Use Log template |
 | [planning/](./planning/) | Chronological AI planning and walkthrough artifacts documenting how the presentation evolved |
+| [sessions/](./sessions/) | Session history summaries logging prompts, human course corrections, verified citations, and verification checks |
 
 ## Reproducing the Presentation
 
