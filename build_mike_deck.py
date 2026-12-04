@@ -4,8 +4,9 @@ Preserves the FSU Creative Theme (masters, layouts, ACCENT_1..4 theme color
 bindings, top-right FSU logo, Garnet footer bar, and Open Sans typography) from
 Slidedeck.pptx. Every card, panel, header, pill, table row, code diff, bar chart,
 arrow, and label is built as a native editable PowerPoint shape/textbox; only
-tiny standalone decorative icons are embedded as native OOXML vector SVGs
-(<asvg:svgBlip> with transparent PNG fallbacks from assets/icons/).
+tiny standalone decorative icons are embedded as high-res 512x512 transparent
+PNGs (standard OOXML <a:blip r:embed>) for 100% Google Slides + PowerPoint
+compatibility.
 
 Run via:
     uv run --with resvg-py python3 render_icons.py
@@ -24,9 +25,6 @@ from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_LINE_DASH_STYLE, MSO_THEME_COLOR
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.opc.constants import RELATIONSHIP_TYPE as RT
-from pptx.opc.packuri import PackURI
-from pptx.opc.package import Part
 from pptx.util import Inches, Pt
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -35,9 +33,6 @@ OUTPUT_PPTX = BASE_DIR / "Slidedeck_Mike.pptx"
 ICONS_DIR = BASE_DIR / "assets" / "icons"
 
 NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
-NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-NS_ASVG = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
-SVG_EXT_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
 
 
 @dataclass(frozen=True)
@@ -91,7 +86,7 @@ PILL_MUTED_BORDER = RGBColor(0xA6, 0x7A, 0x84)
 
 FONT_HEAD = "Open Sans SemiBold"
 FONT_BODY = "Open Sans"
-FONT_MONO = "Menlo"
+FONT_MONO = "Consolas"
 
 
 # ---------------------------------------------------------------------------
@@ -114,14 +109,6 @@ def clear_existing_slides(prs: Presentation) -> None:
     for sld_id in list(sld_id_lst):
         prs.part.drop_rel(sld_id.rId)
         sld_id_lst.remove(sld_id)
-
-
-def set_notes(slide, text: str) -> None:
-    tf = slide.notes_slide.notes_text_frame
-    tf.clear()
-    for i, line in enumerate(text.strip().splitlines()):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.text = line
 
 
 def disable_shadow(shape) -> None:
@@ -347,55 +334,30 @@ def add_connector_arrow(
     return conn
 
 
-def add_svg_icon(
+def add_icon(
     slide,
     icon_name: str,
     left: float,
     top: float,
     width: float,
     height: float | None = None,
-    svg_cache: dict[str, Part] | None = None,
 ):
-    """Embed a tiny standalone SVG icon using Microsoft's native OOXML <asvg:svgBlip>.
+    """Embed a tiny standalone high-res transparent PNG icon via standard OOXML <a:blip>.
 
-    Attaches the 256x256 transparent PNG as the standard fallback blip (so Quick Look
-    and non-SVG viewers render sharply) and wires the clean 64x64 SVG as <asvg:svgBlip>
-    so PowerPoint renders infinitely crisp vectors and supports 'Convert to Shape'.
+    Uses 512x512 transparent PNGs (generated from SVG sources by render_icons.py)
+    so icons survive PowerPoint save round-trips and upload cleanly to Google Slides.
     """
     png_path = ICONS_DIR / f"{icon_name}.png"
-    svg_path = ICONS_DIR / f"{icon_name}.svg"
-    if not png_path.exists() or not svg_path.exists():
+    if not png_path.exists():
         raise FileNotFoundError(
-            f"Missing icon pair for '{icon_name}' in {ICONS_DIR}. Run render_icons.py first."
+            f"Missing PNG icon '{icon_name}' in {ICONS_DIR}. Run render_icons.py first."
         )
 
-    pic = (
+    return (
         slide.shapes.add_picture(str(png_path), Inches(left), Inches(top), width=Inches(width), height=Inches(height))
         if height is not None
         else slide.shapes.add_picture(str(png_path), Inches(left), Inches(top), width=Inches(width))
     )
-
-    # Reuse one SVG Part per icon across the presentation package
-    pkg = slide.part.package
-    cache = svg_cache if svg_cache is not None else {}
-    if icon_name not in cache:
-        partname = PackURI(f"/ppt/media/icon_{icon_name}.svg")
-        cache[icon_name] = Part(
-            partname=partname,
-            content_type="image/svg+xml",
-            package=pkg,
-            blob=svg_path.read_bytes(),
-        )
-    svg_rid = slide.part.relate_to(cache[icon_name], RT.IMAGE)
-
-    blip = pic._element.blipFill.blip
-    ext_lst = blip.find(f"{{{NS_A}}}extLst")
-    if ext_lst is None:
-        ext_lst = etree.SubElement(blip, f"{{{NS_A}}}extLst")
-    ext = etree.SubElement(ext_lst, f"{{{NS_A}}}ext", uri=SVG_EXT_URI)
-    svg_blip = etree.SubElement(ext, f"{{{NS_ASVG}}}svgBlip", nsmap={"asvg": NS_ASVG})
-    svg_blip.set(f"{{{NS_R}}}embed", svg_rid)
-    return pic
 
 
 def add_circle_icon(
@@ -409,14 +371,13 @@ def add_circle_icon(
     border_pt: float = 1.0,
     icon_scale: float = 1.18,
     halo_fill: ColorSpec = None,
-    svg_cache: dict[str, Part] | None = None,
 ):
-    """Draw a native circle badge (with optional soft outer halo) + centered SVG icon."""
+    """Draw a native circle badge (with optional soft outer halo) + centered PNG icon."""
     if halo_fill is not None:
         add_circle(slide, cx, cy, r + 0.09, fill=halo_fill, border=None)
     add_circle(slide, cx, cy, r, fill=fill, border=border, border_pt=border_pt)
     sz = r * icon_scale
-    add_svg_icon(slide, icon_name, cx - sz / 2, cy - sz / 2, width=sz, height=sz, svg_cache=svg_cache)
+    add_icon(slide, icon_name, cx - sz / 2, cy - sz / 2, width=sz, height=sz)
 
 
 def add_panel_with_header(
@@ -432,14 +393,13 @@ def add_panel_with_header(
     border_pt: float = 1.1,
     header_h: float = 0.50,
     title_size: float = 11.5,
-    window_dots: bool = False,
     badge_text: str | None = None,
     badge_fill: ColorSpec = None,
     badge_text_color: ColorSpec = WHITE,
     badge_border: ColorSpec = None,
     badge_w: float = 1.36,
 ):
-    """Draw a clean rounded panel with flush top-rounded header bar and optional window dots or badge."""
+    """Draw a clean rounded panel with flush top-rounded header bar and optional badge."""
     # Universal cross-viewer top-rounded header bar (works identically in PowerPoint, Keynote, Quick Look)
     add_rect(slide, left, top, width, height, fill=body_fill, border=border, border_pt=border_pt, rounded=True, radius=0.04)
     hdr_radius = min(0.32, (0.04 * min(width, height)) / max(header_h, 0.20) * 1.15)
@@ -465,12 +425,6 @@ def add_panel_with_header(
         rounded=False,
     )
     title_left = left + 0.20
-    if window_dots:
-        dot_y = top + header_h / 2
-        for i, dc in enumerate((DOT_RED, GOLD, DOT_GREEN)):
-            add_circle(slide, left + 0.20 + i * 0.16, dot_y, 0.048, fill=dc, border=None)
-        title_left = left + 0.68
-
     title_w = width - (title_left - left) - (badge_w + 0.28 if badge_text else 0.16)
     add_textbox(
         slide,
@@ -508,7 +462,7 @@ def add_panel_with_header(
     return top + header_h
 
 
-def setup_visual_slide(prs: Presentation, title: str, subtitle: str, slide_num: int, kicker: str | None = None):
+def setup_visual_slide(prs: Presentation, title: str, slide_num: int, kicker: str | None = None):
     """Create a clean FSU content slide on BLANK layout (keeps FSU logo & Garnet footer)."""
     slide = prs.slides.add_slide(prs.slide_layouts[8])
     for ph in slide.placeholders:
@@ -545,13 +499,13 @@ def setup_visual_slide(prs: Presentation, title: str, subtitle: str, slide_num: 
             rounded=True,
             radius=0.30,
         )
-        title_top = 0.52
-        sub_top = 1.00
-        line_top = 1.34
+        title_top = 0.56
+        line_top = 1.14
+        content_top = 1.32
     else:
-        title_top = 0.28
-        sub_top = 0.84
-        line_top = 1.24
+        title_top = 0.42
+        line_top = 1.08
+        content_top = 1.24
 
     add_textbox(
         slide,
@@ -565,20 +519,8 @@ def setup_visual_slide(prs: Presentation, title: str, subtitle: str, slide_num: 
         bold=True,
         color=GARNET,
     )
-    if subtitle:
-        add_textbox(
-            slide,
-            left=0.65,
-            top=sub_top,
-            width=11.10,
-            height=0.34,
-            text=subtitle,
-            font_name=FONT_BODY,
-            font_size=13.5,
-            color=MUTED,
-        )
     add_rect(slide, left=0.65, top=line_top, width=12.03, height=0.03, fill=GOLD, border=None)
-    return slide, line_top + 0.14
+    return slide, content_top
 
 
 def add_citation_bar(slide, text: str) -> None:
@@ -599,10 +541,10 @@ def add_citation_bar(slide, text: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Slide Builders — Slides 1 to 5 (100% Native Editable PPTX + Embedded SVG Icons)
+# Slide Builders — Slides 1 to 5 (100% Native Editable PPTX + High-Res PNG Icons)
 # ---------------------------------------------------------------------------
 
-def build_slide_1(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_1(prs: Presentation) -> None:
     """Slide 1: Visual Section Hero."""
     slide = prs.slides.add_slide(prs.slide_layouts[4])  # SECTION_HEADER
     for ph in slide.placeholders:
@@ -626,28 +568,23 @@ def build_slide_1(prs: Presentation, svg_cache: dict[str, Part]) -> None:
                     apply_color(r.font.color, SOFT_CREAM)
 
     add_label_shape(
-        slide, 0.80, 1.15, 4.70, 0.40,
+        slide, 0.80, 1.35, 4.70, 0.40,
         text="RESPONSIBLE USE OF AI IN RESEARCH  •  PART 2 OF 3",
         fill=DARK_GARNET, text_color=GOLD, font_size=11, border=GOLD, border_pt=1.0, rounded=True, radius=0.22,
     )
     add_textbox(
-        slide, 0.80, 1.78, 11.40, 1.75,
+        slide, 0.80, 2.00, 11.40, 1.75,
         text="Process of Research &\nAI-Integrated Methods",
         font_name=FONT_HEAD, font_size=44, bold=True, color=WHITE, line_spacing=1.08,
     )
-    add_rect(slide, 0.80, 3.70, 2.40, 0.06, fill=GOLD, border=None)
+    add_rect(slide, 0.80, 3.92, 2.40, 0.06, fill=GOLD, border=None)
     add_textbox(
-        slide, 0.80, 3.98, 10.60, 0.60,
-        text="Tracking & Documenting AI Across the Research Lifecycle",
-        font_name=FONT_BODY, font_size=21, color=SOFT_CREAM,
-    )
-    add_textbox(
-        slide, 0.80, 4.98, 5.50, 0.40,
+        slide, 0.80, 4.24, 5.50, 0.40,
         text="Mike  •  10-Minute Overview",
-        font_name=FONT_HEAD, font_size=15, bold=True, color=GOLD,
+        font_name=FONT_HEAD, font_size=16, bold=True, color=GOLD,
     )
 
-    pill_y = 5.68
+    pill_y = 5.48
     pills = [
         (0.80, 3.25, "1. Inputs (Bobby)", DARK_GARNET, SOFT_CREAM, False),
         (4.50, 3.95, "2. Process & Methods (Mike)", GOLD, DARK_GARNET, True),
@@ -668,25 +605,16 @@ def build_slide_1(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         set_shape_border(arr, None)
         disable_shadow(arr)
 
-    set_notes(
-        slide,
-        """[Timing: 0:00 – 0:20]
-- Handoff from Bobby: Bobby covered what goes INTO AI tools (data privacy, security, permissions).
-- My 10 minutes focus on the PROCESS—how to track AI while you work, how to handle agentic AI with Git alongside everyday non-coding tools, and concrete examples from published STEM, Humanities, and Social Sciences literature.
-- This sets up Mary's segment on OUTPUTS, disclosure, and research integrity.""",
-    )
 
-
-def build_slide_2(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_2(prs: Presentation) -> None:
     """Slide 2: Document AI Like Any Research Instrument (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="Document AI Like Any Research Instrument",
-        subtitle="Don't reconstruct methods from memory at submission — log the same four essentials as you go.",
         slide_num=2,
     )
 
-    panel_top = top + 0.08
+    panel_top = top + 0.14
     panel_h = 3.92
     panel_w = 5.42
     left_x = 0.65
@@ -748,7 +676,7 @@ def build_slide_2(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         add_rect(slide, left_x + 0.18, ry + 0.04, 0.08, row_h - 0.08, fill=SLATE, border=None)
         add_circle_icon(
             slide, left_x + 0.62, cy, 0.23, licon,
-            fill=LIGHT_SLATE, border=BORDER_SLATE, border_pt=1.0, icon_scale=1.18, svg_cache=svg_cache,
+            fill=LIGHT_SLATE, border=BORDER_SLATE, border_pt=1.0, icon_scale=1.18,
         )
         add_textbox(slide, left_x + 0.98, ry + 0.08, 4.10, 0.28, text=ltitle, font_name=FONT_HEAD, font_size=12.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
         add_textbox(slide, left_x + 0.98, ry + 0.36, 4.10, 0.24, text=lsub, font_name=FONT_BODY, font_size=10.2, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
@@ -765,7 +693,7 @@ def build_slide_2(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         add_rect(slide, right_x + 0.18, ry + 0.04, 0.09, row_h - 0.08, fill=rcol, border=None)
         add_circle_icon(
             slide, right_x + 0.62, cy, 0.23, ricon,
-            fill=rcol, border=None, icon_scale=1.18 if ricon != "check_white" else 1.05, svg_cache=svg_cache,
+            fill=rcol, border=None, icon_scale=1.18 if ricon != "check_white" else 1.05,
         )
         add_textbox(slide, right_x + 0.98, ry + 0.08, 4.10, 0.28, text=rtitle, font_name=FONT_HEAD, font_size=12.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
         add_textbox(slide, right_x + 0.98, ry + 0.36, 4.10, 0.24, text=rsub, font_name=FONT_BODY, font_size=10.2, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
@@ -797,120 +725,154 @@ def build_slide_2(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         add_rect(slide, cx0, strip_cy - chip_h / 2, chip_w, chip_h, fill=WHITE, border=BORDER_GARNET, border_pt=1.0, rounded=True, radius=0.16)
         add_circle_icon(
             slide, cx0 + 0.33, strip_cy, 0.20, ticon,
-            fill=LIGHT_GARNET, border=BORDER_GARNET, border_pt=0.9, icon_scale=1.18, svg_cache=svg_cache,
+            fill=LIGHT_GARNET, border=BORDER_GARNET, border_pt=0.9, icon_scale=1.18,
         )
         add_textbox(
             slide, cx0 + 0.60, strip_cy - 0.18, chip_w - 0.66, 0.36,
             text=tlbl, font_name=FONT_HEAD, font_size=10.6, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.02,
         )
 
-    set_notes(
-        slide,
-        """[Timing: 0:20 – 1:05]
-- Good news: you already know how to do this. Across STEM, Humanities, and Social Sciences, nobody waits until submission day to guess what microscope, R package version, archival box, or coding rubric they used.
-- Treat AI like any other research instrument—map the exact same four habits in real time:
-  1. Equipment / Software → AI Model & Date: record the exact tool, model version, and date (e.g., "Claude Sonnet, Oct 2026" or "Gemini 2.5 Pro"), just like noting SPSS/R version or instrument model.
-  2. Protocol / Rubric → Role & Prompts: record task boundaries and key prompts (e.g., "drafted initial qualitative codebook, did not assign final themes"), just like documenting survey parameters or assay steps.
-  3. Quality Control → Human Check: note how you verified and edited outputs (e.g., spot-checked 20% against raw transcripts or synthetic test data), just like calibration or inter-rater reliability.
-  4. Research Notebook → Saved Trail: keep the record right alongside your project (a lightweight log, named Word/Docs versions, or Git), just like a dated lab or field notebook.
-- Look at the bottom bar—waiting until the end breaks down at four familiar moments:
-  • Journal Disclosure: five months later, a journal or funder form asks "Which tool, version, and role?"
-  • Model Drift: cloud models silently update behind the scenes, so re-running the same prompt later yields different results.
-  • Team Handoff: when a grad student or co-author passes along a draft or script, nobody can tell what came from AI vs. human judgment.
-  • Peer Review: a reviewer or integrity audit asks how you verified an output wasn't hallucinated.""",
-    )
 
-
-def build_slide_3(prs: Presentation, svg_cache: dict[str, Part]) -> None:
-    """Slide 3: Track at Milestones, Not Keystrokes (100% Native Editable)."""
+def build_slide_3(prs: Presentation) -> None:
+    """Slide 3: Track at Milestones, Not Keystrokes (Noisy Chats -> 4 Clean Checkpoints)."""
     slide, top = setup_visual_slide(
         prs,
         title="Track at Milestones, Not Keystrokes",
-        subtitle="A five-station checkpoint rhythm across the research lifecycle.",
         slide_num=3,
     )
 
-    stations = [
-        (GARNET, LIGHT_GARNET, "1. Design & Lit", "Preregister AI use", "search_white"),
-        (SLATE, LIGHT_SLATE, "2. Data Prep", "Clean & spot-check", "funnel_white"),
-        (TEAL, LIGHT_TEAL, "3. Analysis", "Scripts & memos", "barchart_white"),
-        (DARK_GOLD, LIGHT_GOLD, "4. Drafting", "Named snapshots", "pen_doc_white"),
-        (GARNET, LIGHT_GARNET, "5. Archival", "Deposit & share", "archive_box_white"),
-    ]
+    # --- BAND 1: MESSY DAY-TO-DAY ITERATION (SKIP) ---
+    b1_y = top + 0.12
+    b1_h = 1.56
+    add_rect(
+        slide, 0.65, b1_y, 12.03, b1_h,
+        fill=LIGHT_BG, border=BORDER, border_pt=1.1, rounded=True, radius=0.08, dash=MSO_LINE_DASH_STYLE.DASH,
+    )
 
-    xs = [1.83 + i * 2.4175 for i in range(5)]  # centered cleanly within 0.65..12.68
-    cy = top + 1.56
-    rad = 0.68
-
-    # Connecting Gold arrows between stations
-    for i in range(4):
-        add_connector_arrow(
-            slide, xs[i] + rad + 0.14, cy, xs[i + 1] - rad - 0.14, cy,
-            color=GOLD, width_pt=3.2, arrow_w="med", arrow_len="med",
-        )
-
-    bar_y = top + 3.60
-    bar_h = 0.68
-
-    for (col, halo, stitle, ssub, sicon), cx in zip(stations, xs):
-        add_circle_icon(
-            slide, cx, cy, rad, sicon,
-            fill=col, border=WHITE, border_pt=2.5, icon_scale=1.08, halo_fill=halo, svg_cache=svg_cache,
-        )
-        add_textbox(
-            slide, cx - 1.12, cy + rad + 0.18, 2.24, 0.32,
-            text=stitle, font_name=FONT_HEAD, font_size=13, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-        )
-        add_textbox(
-            slide, cx - 1.12, cy + rad + 0.50, 2.24, 0.28,
-            text=ssub, font_name=FONT_BODY, font_size=11, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-        )
-        # Upward Teal verification connector
-        add_connector_arrow(
-            slide, cx, bar_y, cx, cy + rad + 0.86,
-            color=TEAL, width_pt=2.0, arrow_w="sm", arrow_len="sm",
-        )
-
-    # Sweeping Human Verification Banner Bar
-    add_rect(slide, 1.15, bar_y, 11.03, bar_h, fill=LIGHT_TEAL, border=TEAL, border_pt=1.6, rounded=True, radius=0.22)
-    add_circle_icon(
-        slide, 3.82, bar_y + bar_h / 2, 0.21, "check_white",
-        fill=TEAL, border=None, icon_scale=1.05, svg_cache=svg_cache,
+    # Left label column inside Band 1
+    add_label_shape(
+        slide, 0.86, b1_y + 0.20, 1.98, 0.30,
+        text="DAY-TO-DAY CHATS", fill=LIGHT_SLATE, text_color=SLATE, border=BORDER_SLATE, border_pt=0.9,
+        font_size=8.8, rounded=True, radius=0.30,
     )
     add_textbox(
-        slide, 4.18, bar_y + 0.10, 6.80, bar_h - 0.20,
-        text="HUMAN VERIFICATION AT EVERY MILESTONE",
-        font_name=FONT_HEAD, font_size=14, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE,
+        slide, 0.86, b1_y + 0.58, 2.26, 0.34,
+        text="Messy iteration", font_name=FONT_HEAD, font_size=13.5, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE,
     )
+    add_textbox(
+        slide, 0.86, b1_y + 0.94, 2.26, 0.34,
+        text="Skip — no log needed", font_size=10.5, italic=True, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_connector_arrow(slide, 3.24, b1_y + 0.18, 3.24, b1_y + b1_h - 0.18, color=BORDER, width_pt=1.0, end_arrow=False, dash=MSO_LINE_DASH_STYLE.DASH)
 
-    # Bottom Rule-of-Thumb Pill
-    pill_y = bar_y + bar_h + 0.22
+    # Right noisy scattered chat pills (9 casual throwaway prompts across 2 staggered rows)
+    row_a = [
+        (3.46, 1.72, "brainstorm titles"),
+        (5.34, 1.54, "fix R syntax"),
+        (7.04, 1.88, "rephrase sentence"),
+        (9.08, 1.66, "explain concept"),
+        (10.90, 1.56, "try prompt v2"),
+    ]
+    row_b = [
+        (3.84, 1.74, "test edge case"),
+        (5.76, 1.88, "shorten abstract"),
+        (7.82, 1.76, "format citation"),
+        (9.76, 2.06, "quick sanity check"),
+    ]
+    for ry, items in [(b1_y + 0.24, row_a), (b1_y + 0.86, row_b)]:
+        for px, pw, plbl in items:
+            shp = add_rect(
+                slide, px, ry, pw, 0.44,
+                fill=WHITE, border=BORDER, border_pt=0.9, rounded=True, radius=0.45, dash=MSO_LINE_DASH_STYLE.DASH,
+            )
+            tf = shp.text_frame
+            tf.word_wrap = True
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            zero_margins(tf, lr=0.06, tb=0.02)
+            p = tf.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER
+            r = p.add_run()
+            r.text = plbl
+            r.font.name = FONT_BODY
+            r.font.size = Pt(9.8)
+            r.font.italic = True
+            apply_color(r.font.color, MUTED)
+
+    # --- TRANSITION: 4 DOWNWARD GOLD ARROWS + CENTER MICRO-PILL ---
+    b2_y = b1_y + b1_h + 0.54
+    cw = 2.82
+    cgap = 0.25
+    card_xs = [0.65 + i * (cw + cgap) for i in range(4)]
+    for cx0 in card_xs:
+        cx_mid = cx0 + cw / 2
+        add_connector_arrow(
+            slide, cx_mid, b1_y + b1_h + 0.05, cx_mid, b2_y - 0.06,
+            color=GOLD_ARROW, width_pt=2.8, arrow_w="med", arrow_len="med",
+        )
+
     add_label_shape(
-        slide, 2.95, pill_y, 7.43, 0.46,
-        text="Rule of thumb:  Log at meaningful milestones — not every keystroke.",
-        fill=LIGHT_GOLD, text_color=DARK_GOLD, border=GOLD, border_pt=1.1,
-        font_size=11.5, rounded=True, radius=0.32,
+        slide, 5.42, b1_y + b1_h + 0.11, 2.49, 0.30,
+        text="SAVE ONLY CHECKPOINTS", fill=LIGHT_GOLD, text_color=DARK_GOLD, border=GOLD, border_pt=0.9,
+        font_size=8.6, rounded=True, radius=0.35,
     )
 
-    set_notes(
-        slide,
-        """[Timing: 1:05 – 1:50]
-- Tracking doesn't mean bureaucratic keystroke logging. Drop a lightweight checkpoint at each phase you already have:
-  1. Design & Lit: save search/synthesis prompts, note planned AI use in preregistration, verify every citation.
-  2. Data Prep: track cleaning scripts, OCR/transcription checks, and draft codebooks.
-  3. Analysis: keep script runs, prompt iterations, and qualitative analytic memos.
-  4. Drafting: save named pre- and post-AI manuscript snapshots.
-  5. Archival: distill the log into a crisp Methods statement and share clean artifacts (stripped of sensitive data).
-- Notice the green bar across the bottom: every single milestone ends with human verification.""",
+    # --- BAND 2: 4 CLEAN SAVED MILESTONE CARDS (TOOL-AGNOSTIC) ---
+    b2_h = 2.18
+    milestones = [
+        (GARNET, LIGHT_GARNET, "flag_white", "1. Scope & Plan", "Planned AI role", "Boundaries set"),
+        (SLATE, LIGHT_SLATE, "funnel_white", "2. Data & Sources", "Cleaned or transcribed", "Sample audited"),
+        (TEAL, LIGHT_TEAL, "barchart_white", "3. Analysis & Coding", "Final run or codebook", "Outputs verified"),
+        (DARK_GOLD, LIGHT_GOLD, "pen_doc_white", "4. Final Draft & Share", "Pre/post-AI + Methods", "Author reviewed"),
+    ]
+
+    for (col, halo, icon_name, mtitle, msub, mcheck), cx0 in zip(milestones, card_xs):
+        cx_mid = cx0 + cw / 2
+        add_rect(slide, cx0, b2_y, cw, b2_h, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.06)
+        add_rect(slide, cx0 + 0.05, b2_y, cw - 0.10, 0.10, fill=col, border=None, rounded=False)
+        add_circle_icon(
+            slide, cx_mid, b2_y + 0.56, 0.32, icon_name,
+            fill=col, border=WHITE, border_pt=2.0, icon_scale=1.10, halo_fill=halo,
+        )
+        add_textbox(
+            slide, cx0 + 0.10, b2_y + 0.99, cw - 0.20, 0.30,
+            text=mtitle, font_name=FONT_HEAD, font_size=12.2, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        )
+        add_textbox(
+            slide, cx0 + 0.10, b2_y + 1.29, cw - 0.20, 0.26,
+            text=msub, font_size=10.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        )
+        # Teal human verification pill
+        pill_x = cx0 + 0.22
+        pill_w = cw - 0.44
+        pill_y = b2_y + 1.66
+        pill_h = 0.36
+        add_rect(slide, pill_x, pill_y, pill_w, pill_h, fill=LIGHT_TEAL, border=TEAL, border_pt=0.9, rounded=True, radius=0.36)
+        add_circle_icon(slide, pill_x + 0.22, pill_y + pill_h / 2, 0.11, "check_white", fill=TEAL, icon_scale=1.08)
+        add_textbox(
+            slide, pill_x + 0.40, pill_y + 0.02, pill_w - 0.46, pill_h - 0.04,
+            text=mcheck, font_name=FONT_HEAD, font_size=9.6, bold=True, color=TEAL, align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.02,
+        )
+
+    # --- BAND 3: SIMPLE LITMUS TEST STRIP ---
+    b3_y = b2_y + b2_h + 0.20
+    b3_h = 0.66
+    add_rect(slide, 0.65, b3_y, 12.03, b3_h, fill=LIGHT_GOLD, border=GOLD, border_pt=1.2, rounded=True, radius=0.20)
+    add_label_shape(
+        slide, 0.80, b3_y + 0.11, 2.22, 0.44,
+        text="Simple Litmus Test:", fill=GARNET, text_color=WHITE, font_size=10.8, rounded=True, radius=0.26,
+    )
+    add_textbox(
+        slide, 3.18, b3_y + 0.06, 9.32, b3_h - 0.12,
+        text="If it changed your data, analysis, or published wording — log a milestone. If not, move on.",
+        font_name=FONT_HEAD, font_size=12.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
     )
 
 
-def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_4(prs: Presentation) -> None:
     """Slide 4: Everyday Tracking Tools (No Code Required) — 4 Native Editable UI Mockups."""
     slide, top = setup_visual_slide(
         prs,
         title="Everyday Tracking Tools (No Code Required)",
-        subtitle="Familiar tools already handle most writing, archival, and qualitative workflows.",
         slide_num=4,
     )
 
@@ -918,14 +880,14 @@ def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     gap_x, gap_y = 0.39, 0.24
     x_left = 0.65
     x_right = x_left + w + gap_x
-    y_top = top + 0.06
+    y_top = top + 0.14
     y_bot = y_top + h + gap_y
 
     # --- Panel 1: Lightweight AI Use Log (Excel / Sheets) ---
     btop = add_panel_with_header(
         slide, x_left, y_top, w, h,
         title="1. Lightweight AI Use Log  (Excel / Sheets)",
-        header_fill=GARNET, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5, window_dots=True,
+        header_fill=GARNET, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
     )
     cols = [("Date", 0.90), ("Tool", 1.24), ("Role", 2.12), ("Verified", 1.20)]
     cx = x_left + 0.18
@@ -950,7 +912,7 @@ def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         add_textbox(slide, x_left + 0.22, ry, 0.80, 0.32, text=dt, font_size=9.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
         add_label_shape(slide, x_left + 1.14, ry + 0.05, 1.00, 0.22, text=tool, fill=tcol, text_color=WHITE, font_size=8.4, rounded=True, radius=0.35, pad_lr=0.02)
         add_textbox(slide, x_left + 2.30, ry, 2.15, 0.32, text=role, font_size=9.2, color=INK, valign=MSO_ANCHOR.MIDDLE)
-        add_circle_icon(slide, x_left + 5.02, ry + 0.16, 0.10, "check_white", fill=TEAL, icon_scale=1.10, svg_cache=svg_cache)
+        add_circle_icon(slide, x_left + 5.02, ry + 0.16, 0.10, "check_white", fill=TEAL, icon_scale=1.10)
 
     add_textbox(
         slide, x_left + 0.20, y_top + h - 0.30, w - 0.40, 0.24,
@@ -962,7 +924,7 @@ def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     btop = add_panel_with_header(
         slide, x_right, y_top, w, h,
         title="2. Word & Google Docs  (Track Changes + Versions)",
-        header_fill=DARK_GOLD, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5, window_dots=True,
+        header_fill=DARK_GOLD, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
     )
     add_rect(slide, x_right + 0.18, btop + 0.14, 3.40, 1.74, fill=LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.08)
     add_textbox(slide, x_right + 0.30, btop + 0.22, 3.16, 0.24, text="Manuscript_Draft.docx", font_name=FONT_HEAD, font_size=9.5, bold=True, color=INK)
@@ -1025,7 +987,7 @@ def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     btop = add_panel_with_header(
         slide, x_left, y_bot, w, h,
         title="3. Preregistration & Archival Repos",
-        header_fill=TEAL, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5, window_dots=True,
+        header_fill=TEAL, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
     )
     repos = [
         ("OSF Registries", "Timestamped AI preregistration", "LOCKED", GARNET, LIGHT_GARNET),
@@ -1054,7 +1016,7 @@ def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     btop = add_panel_with_header(
         slide, x_right, y_bot, w, h,
         title="4. Lab Notebooks & Qualitative Audit Trails",
-        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5, window_dots=True,
+        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
     )
     add_rect(slide, x_right + 0.18, btop + 0.14, 2.76, 1.74, fill=LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.08)
     add_textbox(slide, x_right + 0.30, btop + 0.22, 2.50, 0.24, text="Transcript / Bench Note", font_name=FONT_HEAD, font_size=9.2, bold=True, color=SLATE)
@@ -1076,28 +1038,16 @@ def build_slide_4(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         font_size=8.8, rounded=True, radius=0.22, pad_lr=0.04,
     )
 
-    set_notes(
-        slide,
-        """[Timing: 1:50 – 2:50]
-- You don't need programming tools to document AI responsibly. Four everyday options cover most workflows:
-  1. Lightweight AI Use Log: a single shared Excel/Google Sheet table right in your project folder + PDF exports of key chats before they get buried.
-  2. Word Track Changes & Google Docs Version History: name versions explicitly before and after an AI pass (e.g., v2_pre-AI → v3_human-reviewed) and keep author comments explaining edits.
-  3. Preregistration & Archival Repositories: Timely update—OSF stopped allowing new OSF Projects on Nov 16, 2026 (existing projects go read-only Feb 19, 2027), though OSF Registries remain active for preregistration. For active versioned files use FSU OneDrive/SharePoint (remembering data-security limits for PII/PHI), and archive frozen, citable snapshots with DOIs on Zenodo or FSU's DigiNole.
-  4. Lab Notebooks (LabArchives, Notion, OneNote) & Qualitative Memos (NVivo, MAXQDA, Dedoose): keep your analytic rationale right next to the primary passage or bench note.
-- Now: these work great when YOU copy-paste from a chat window. What changes when AI edits your project files directly?""",
-    )
 
-
-def build_slide_5(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_5(prs: Presentation) -> None:
     """Slide 5: Agentic AI & Git (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="When AI Edits Your Files Directly: Enter Git",
-        subtitle="Agentic tools modify whole folders at once — Git is 'Track Changes' for an entire project.",
         slide_num=5,
     )
 
-    panel_y = top + 0.04
+    panel_y = top + 0.14
     panel_h = 4.86
 
     # === LEFT PANEL: Chat (1->1) vs Agentic (1->Many) ===
@@ -1118,7 +1068,7 @@ def build_slide_5(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     add_label_shape(slide, lx + 0.48, chat_cy - 0.27, 1.12, 0.54, text="Chat", fill=LIGHT_SLATE, text_color=SLATE, border=SLATE, border_pt=1.2, font_size=10.2, rounded=True, radius=0.20)
     add_connector_arrow(slide, lx + 1.68, chat_cy, lx + 3.26, chat_cy, color=SLATE, width_pt=2.2, arrow_w="med", arrow_len="med")
     add_textbox(slide, lx + 1.82, chat_cy - 0.28, 1.30, 0.24, text="copy-paste", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER)
-    add_svg_icon(slide, "doc_page_slate", lx + 3.40, chat_cy - 0.28, width=0.56, height=0.56, svg_cache=svg_cache)
+    add_icon(slide, "doc_page_slate", lx + 3.40, chat_cy - 0.28, width=0.56, height=0.56)
     add_textbox(slide, lx + 4.02, chat_cy - 0.16, 0.80, 0.32, text="1 Doc", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
 
     # Bottom card: Agentic AI (1 -> 5 files)
@@ -1176,7 +1126,7 @@ def build_slide_5(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     add_circle(slide, rx + 3.54, yb, 0.16, fill=DARK_GOLD, border=WHITE, border_pt=2.0)
     add_textbox(slide, rx + 2.34, yb + 0.16, 2.40, 0.24, text="2. Agent Sandbox Edit", font_name=FONT_HEAD, font_size=9.2, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER)
 
-    add_circle_icon(slide, rx + 5.46, ym, 0.18, "check_white", fill=TEAL, border=WHITE, border_pt=1.5, icon_scale=1.05, svg_cache=svg_cache)
+    add_circle_icon(slide, rx + 5.46, ym, 0.18, "check_white", fill=TEAL, border=WHITE, border_pt=1.5, icon_scale=1.05)
     add_textbox(slide, rx + 4.86, ym - 0.40, 1.20, 0.24, text="3. Verified", font_name=FONT_HEAD, font_size=9.2, bold=True, color=TEAL, align=PP_ALIGN.CENTER)
 
     # Middle card: Red/Green Diff Window
@@ -1184,7 +1134,7 @@ def build_slide_5(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     dtop = add_panel_with_header(
         slide, rx + 0.20, dy, rw - 0.40, dh,
         title="Redlines (Diff)  —  clean_data.py",
-        header_fill=DARK_CODE_HDR, body_fill=WHITE, border=BORDER, header_h=0.36, title_size=9.8, window_dots=True,
+        header_fill=DARK_CODE_HDR, body_fill=WHITE, border=BORDER, header_h=0.36, title_size=9.8,
     )
     add_label_shape(
         slide, rx + 0.30, dtop + 0.10, rw - 0.60, 0.34,
@@ -1214,35 +1164,22 @@ def build_slide_5(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         slide,
         "Literature tie-in: Bridgeford et al. (2026), PLOS Computational Biology — recommends Git commits as safety nets to review & revert AI coding edits.",
     )
-    set_notes(
-        slide,
-        """[Timing: 2:50 – 4:05]
-- Look at the left side: with conversational AI (ChatGPT, Claude Web), you copy-paste into one document. Manual logs keep up easily.
-- With agentic AI—tools like Claude Code or Replit, which show up in our afternoon case studies—one prompt can edit five files across a project folder in seconds. Manual logs break down immediately.
-- Look at the right side: think of Git simply as "Track Changes for an entire project folder." Only three concepts matter:
-  1. Snapshots (Commits): save a checkpoint before and after every AI session.
-  2. Sandboxes (Branches): let an agent test edits on a side branch without touching your verified main work.
-  3. Redlines (Diffs): inspect every single line added (green) or removed (red) before accepting.
-- Point-and-click tools like GitHub Desktop and VS Code mean zero command-line coding required—and linking GitHub to Zenodo automatically mints a permanent citable DOI on release (and protects your workflow from platform churn like the OSF Projects sunset).
-- Bridgeford et al. (2026, PLOS Comp Biol) highlight Git commits as an essential safety net so you can revert instantly when an AI agent goes astray.""",
-    )
 
 
 # ---------------------------------------------------------------------------
-# Slide Builders — Slides 6 to 10 (100% Native Editable PPTX + Embedded SVG Icons)
+# Slide Builders — Slides 6 to 10 (100% Native Editable PPTX + High-Res PNG Icons)
 # ---------------------------------------------------------------------------
 
-def build_slide_6(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_6(prs: Presentation) -> None:
     """Slide 6: Literature Spotlight — STEM (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="STEM: Auditable AI Code & Prompt Repositories",
-        subtitle="Real-world life science frameworks pair archived prompts, Git diffs, and synthetic tests.",
         slide_num=6,
         kicker="LITERATURE SPOTLIGHT  •  STEM",
     )
 
-    py = top + 0.14
+    py = top + 0.18
     ph = 4.46
 
     # LEFT: SharptonLab / PromptLab GitHub Repo UI
@@ -1250,7 +1187,7 @@ def build_slide_6(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     btop = add_panel_with_header(
         slide, lx, py, lw, ph,
         title="SharptonLab / PromptLab  (GitHub)",
-        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.40, title_size=10.8, window_dots=True,
+        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.40, title_size=10.8,
     )
     add_label_shape(
         slide, lx + 0.24, btop + 0.14, 1.38, 0.28,
@@ -1258,16 +1195,16 @@ def build_slide_6(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         font_size=8.8, rounded=True, radius=0.22,
     )
     add_label_shape(
-        slide, lx + lw - 1.98, btop + 0.14, 1.74, 0.28,
-        text="42 verified commits", fill=LIGHT_TEAL, text_color=TEAL, border=TEAL, border_pt=0.8,
+        slide, lx + lw - 2.18, btop + 0.14, 1.94, 0.28,
+        text="24 prompts • 6 models", fill=LIGHT_TEAL, text_color=TEAL, border=TEAL, border_pt=0.8,
         font_size=8.8, rounded=True, radius=0.22,
     )
 
     tree = [
-        ("scripts/pipeline.py", "AI-assisted analysis code", SLATE),
-        ("prompts/prompt_log.md", "Exact model, date & prompts", GARNET),
-        ("tests/benchmark_test.py", "Synthetic ground-truth checks", TEAL),
-        (".git / commit diffs", "Incremental safety-net snapshots", DARK_GOLD),
+        ("code/  &  statistics/", "Failure-annotated task prompts", SLATE),
+        ("documentation/", "AI disclosure & log templates", GARNET),
+        ("tests/SUMMARY.md", "144-cell 6-model audit (94.4% pass)", TEAL),
+        ("resubmission-evidence", "3-reviewer Git branch + Zenodo DOI", DARK_GOLD),
     ]
     for i, (path_txt, desc, col) in enumerate(tree):
         ty = btop + 0.58 + i * 0.84
@@ -1290,50 +1227,41 @@ def build_slide_6(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     )
 
     checks = [
-        ("Versioned Prompt Archive", "Sharpton et al. (2026) — PromptLab", GARNET),
+        ("Tested Prompt & Log Library", "Sharpton et al. (2026) — PromptLab + Zenodo", GARNET),
         ("Git Commits as Safety Nets", "Bridgeford et al. (2026) — Revert bad AI edits", SLATE),
-        ("Independent Test Verification", "Benchmark scripts confirm scientific accuracy", TEAL),
+        ("Human-Authored Test Verification", "Catch silent logic bugs & 'paper tests'", TEAL),
     ]
     for i, (ct, cs, cc) in enumerate(checks):
         cy_row = rtop + 0.22 + i * 0.96
         add_rect(slide, rx + 0.22, cy_row, rw - 0.44, 0.80, fill=LIGHT_BG, border=BORDER, border_pt=0.8, rounded=True, radius=0.14)
-        add_circle_icon(slide, rx + 0.58, cy_row + 0.40, 0.20, "check_white", fill=cc, icon_scale=1.05, svg_cache=svg_cache)
+        add_circle_icon(slide, rx + 0.58, cy_row + 0.40, 0.20, "check_white", fill=cc, icon_scale=1.05)
         add_textbox(slide, rx + 0.90, cy_row + 0.11, rw - 1.24, 0.28, text=ct, font_name=FONT_HEAD, font_size=11.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
         add_textbox(slide, rx + 0.90, cy_row + 0.42, rw - 1.24, 0.26, text=cs, font_size=9.4, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
 
     # Validation Suite PASS bar
     vy = py + ph - 0.72
     add_rect(slide, rx + 0.22, vy, rw - 0.44, 0.52, fill=LIGHT_TEAL, border=TEAL, border_pt=1.0, rounded=True, radius=0.18)
-    add_textbox(slide, rx + 0.36, vy, 1.48, 0.52, text="Validation Suite:", font_name=FONT_HEAD, font_size=9.5, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
-    add_rect(slide, rx + 1.88, vy + 0.14, 2.22, 0.24, fill=TEAL, border=None, rounded=True, radius=0.35)
-    add_textbox(slide, rx + 4.18, vy, 0.80, 0.52, text="PASS ✓", font_name=FONT_HEAD, font_size=9.6, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, rx + 0.36, vy, 1.44, 0.52, text="6-Model Panel:", font_name=FONT_HEAD, font_size=9.5, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
+    add_rect(slide, rx + 1.84, vy + 0.14, 2.22, 0.24, fill=TEAL, border=None, rounded=True, radius=0.35)
+    add_textbox(slide, rx + 4.14, vy, 0.86, 0.52, text="94.4% ✓", font_name=FONT_HEAD, font_size=9.6, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
 
     add_citation_bar(
         slide,
         "Sharpton, Davis II & Alexiev (2026), PLOS Comp Biol (DOI: 10.1371/journal.pcbi.1014776; github.com/SharptonLab/PromptLab)  •  Bridgeford et al. (2026), PLOS Comp Biol (DOI: 10.1371/journal.pcbi.1014428)",
     )
-    set_notes(
-        slide,
-        """[Timing: 4:05 – 5:00]
-- Let's look at concrete published examples from the last year across all three divisions—starting with STEM.
-- Sharpton, Davis II & Alexiev (2026) in PLOS Computational Biology publish an open companion repository (SharptonLab/PromptLab) storing exact model settings, versioned prompt logs, and verification scripts alongside analysis code.
-- Complementing that, Bridgeford et al. (2026) in PLOS Computational Biology ("Twelve quick tips for AI-assisted coding in science") emphasize breaking AI-assisted work into small Git commits—caching verified checkpoints so any hallucinated bug can be spotted in a diff and reverted immediately.
-- Notice the key STEM pattern: Prompts + Git history + independent synthetic benchmark tests.""",
-    )
 
 
-def build_slide_7(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_7(prs: Presentation) -> None:
     """Slide 7: Literature Spotlight — Humanities (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="Humanities: Transparent Archival Transcription",
-        subtitle="Benchmarking LLM manuscript transcription against scholar ground truth — and closing the disclosure gap.",
         slide_num=7,
         kicker="LITERATURE SPOTLIGHT  •  HUMANITIES",
     )
 
     # TOP SECTION: 4-Stage Visual Archival Transcription Workflow
-    wf_y, wf_h = top + 0.08, 3.00
+    wf_y, wf_h = top + 0.16, 3.00
     add_rect(slide, 0.65, wf_y, 12.03, wf_h, fill=LIGHT_BG, border=BORDER, border_pt=1.1, rounded=True, radius=0.05)
     add_textbox(
         slide, 0.90, wf_y + 0.12, 11.40, 0.32,
@@ -1357,7 +1285,7 @@ def build_slide_7(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     x0 = bx_list[0]
     add_rect(slide, x0, by, box_w, bh, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.08)
     add_rect(slide, x0 + 0.48, by + 0.24, 1.54, 1.24, fill=LIGHT_GOLD, border=GOLD, border_pt=1.2, rounded=True, radius=0.06)
-    add_svg_icon(slide, "manuscript_waves_gold", x0 + 0.62, by + 0.39, width=1.26, height=0.94, svg_cache=svg_cache)
+    add_icon(slide, "manuscript_waves_gold", x0 + 0.62, by + 0.39, width=1.26, height=0.94)
     add_textbox(slide, x0 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="1. Primary Scan", font_name=FONT_HEAD, font_size=11.0, bold=True, color=INK, align=PP_ALIGN.CENTER)
     add_textbox(slide, x0 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="18th–19th c. manuscript", font_size=9.2, color=MUTED, align=PP_ALIGN.CENTER)
 
@@ -1365,21 +1293,21 @@ def build_slide_7(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     x1 = bx_list[1]
     add_rect(slide, x1, by, box_w, bh, fill=WHITE, border=GARNET, border_pt=1.2, rounded=True, radius=0.08)
     add_rect(slide, x1 + 0.22, by + 0.26, box_w - 0.44, 1.18, fill=LIGHT_GARNET, border=GARNET, border_pt=0.9, rounded=True, radius=0.10)
-    add_textbox(slide, x1 + 0.26, by + 0.34, box_w - 0.52, 0.24, text="Logged Prompt", font_name=FONT_HEAD, font_size=9.6, bold=True, color=GARNET, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x1 + 0.26, by + 0.62, box_w - 0.52, 0.46, text='"Keep original spelling;\nmark [illegible]"', font_size=8.8, italic=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, x1 + 0.26, by + 1.12, box_w - 0.52, 0.24, text="Model + Date Saved", font_name=FONT_HEAD, font_size=8.4, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
+    add_textbox(slide, x1 + 0.26, by + 0.34, box_w - 0.52, 0.24, text="Verbatim Prompt", font_name=FONT_HEAD, font_size=9.6, bold=True, color=GARNET, align=PP_ALIGN.CENTER)
+    add_textbox(slide, x1 + 0.26, by + 0.62, box_w - 0.52, 0.46, text='"Retain spelling, punctuation,\nline breaks & marginalia"', font_size=8.6, italic=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, x1 + 0.26, by + 1.12, box_w - 0.52, 0.24, text="API Version + temp=0.0", font_name=FONT_HEAD, font_size=8.4, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
     add_textbox(slide, x1 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="2. LLM Pass", font_name=FONT_HEAD, font_size=11.0, bold=True, color=GARNET, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x1 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Transcribe + self-check", font_size=9.2, color=MUTED, align=PP_ALIGN.CENTER)
+    add_textbox(slide, x1 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Transcribe + cross-model fix", font_size=9.1, color=MUTED, align=PP_ALIGN.CENTER)
 
     # Stage 3: Scholar Audit
     x2 = bx_list[2]
     add_rect(slide, x2, by, box_w, bh, fill=WHITE, border=TEAL, border_pt=1.2, rounded=True, radius=0.08)
     add_rect(slide, x2 + 0.22, by + 0.26, box_w - 0.44, 1.18, fill=LIGHT_TEAL, border=TEAL, border_pt=0.9, rounded=True, radius=0.10)
-    add_circle_icon(slide, x2 + 0.56, by + 0.58, 0.16, "check_white", fill=TEAL, icon_scale=1.05, svg_cache=svg_cache)
+    add_circle_icon(slide, x2 + 0.56, by + 0.58, 0.16, "check_white", fill=TEAL, icon_scale=1.05)
     add_textbox(slide, x2 + 0.78, by + 0.44, 1.42, 0.28, text="vs. Human Key", font_name=FONT_HEAD, font_size=9.4, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, x2 + 0.34, by + 0.80, box_w - 0.64, 0.54, text="• Flag modernization\n• Catch hallucinations", font_size=8.9, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18)
+    add_textbox(slide, x2 + 0.34, by + 0.80, box_w - 0.64, 0.54, text="• Strict vs. modified error\n• Private uncontaminated set", font_size=8.7, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18)
     add_textbox(slide, x2 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="3. Scholar Audit", font_name=FONT_HEAD, font_size=11.0, bold=True, color=TEAL, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x2 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Primary-source check", font_size=9.2, color=MUTED, align=PP_ALIGN.CENTER)
+    add_textbox(slide, x2 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="50 private pages × 10 runs", font_size=9.1, color=MUTED, align=PP_ALIGN.CENTER)
 
     # Stage 4: Transparent Record
     x3 = bx_list[3]
@@ -1387,12 +1315,12 @@ def build_slide_7(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     add_textbox(slide, x3 + 0.12, by + 0.24, box_w - 0.24, 0.42, text="1.8% CER", font_name=FONT_HEAD, font_size=19, bold=True, color=GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
     add_textbox(slide, x3 + 0.12, by + 0.68, box_w - 0.24, 0.34, text="3.5% WER", font_name=FONT_HEAD, font_size=14.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
     add_label_shape(
-        slide, x3 + 0.28, by + 1.10, box_w - 0.56, 0.28,
-        text="Error Rate Reported ✓", fill=DARK_GARNET, text_color=GOLD, border=GOLD, border_pt=0.8,
-        font_size=8.4, rounded=True, radius=0.28,
+        slide, x3 + 0.22, by + 1.10, box_w - 0.44, 0.28,
+        text="Modified (HTR + Claude) ✓", fill=DARK_GARNET, text_color=GOLD, border=GOLD, border_pt=0.8,
+        font_size=8.1, rounded=True, radius=0.28, pad_lr=0.04,
     )
     add_textbox(slide, x3 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="4. Transparent Record", font_name=FONT_HEAD, font_size=10.8, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x3 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Open prompts + accuracy", font_size=9.0, color=LIGHT_GARNET, align=PP_ALIGN.CENTER)
+    add_textbox(slide, x3 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Strict: 3.0% / 9.0% + AI note", font_size=8.9, color=LIGHT_GARNET, align=PP_ALIGN.CENTER)
 
     # BOTTOM SECTION: Ma, Zhang & Wisnicki (2025) Disclosure Gap
     gy, gh = wf_y + wf_h + 0.22, 1.32
@@ -1400,52 +1328,43 @@ def build_slide_7(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     add_rect(slide, 0.65, gy + 0.06, 0.11, gh - 0.12, fill=DARK_GOLD, border=None)
     add_textbox(
         slide, 0.96, gy + 0.12, 7.60, 0.28,
-        text="The Humanities Disclosure Gap  —  Ma, Zhang & Wisnicki (2025)",
-        font_name=FONT_HEAD, font_size=11.0, bold=True, color=DARK_GOLD, valign=MSO_ANCHOR.MIDDLE,
+        text="The Humanities Disclosure Gap  —  Ma, Zhang & Wisnicki (2025) Survey (n = 99)",
+        font_name=FONT_HEAD, font_size=10.8, bold=True, color=DARK_GOLD, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # Progress bar 1: Actual DH AI Use
-    add_textbox(slide, 0.96, gy + 0.50, 1.70, 0.26, text="Actual DH AI Use", font_name=FONT_HEAD, font_size=9.5, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
-    add_rect(slide, 2.70, gy + 0.52, 5.45, 0.22, fill=LIGHT_GARNET, border=None, rounded=True, radius=0.35)
-    add_rect(slide, 2.70, gy + 0.52, 4.35, 0.22, fill=GARNET, border=None, rounded=True, radius=0.35)
-    add_textbox(slide, 7.15, gy + 0.50, 1.40, 0.26, text="Growing rapidly", font_name=FONT_HEAD, font_size=8.8, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE)
+    # Progress bar 1: Say Disclosure Necessary (63%)
+    add_textbox(slide, 0.96, gy + 0.50, 1.88, 0.26, text="Say Disclose (63%)", font_name=FONT_HEAD, font_size=9.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
+    add_rect(slide, 2.88, gy + 0.52, 5.20, 0.22, fill=LIGHT_GARNET, border=None, rounded=True, radius=0.35)
+    add_rect(slide, 2.88, gy + 0.52, 3.28, 0.22, fill=GARNET, border=None, rounded=True, radius=0.35)
+    add_textbox(slide, 6.26, gy + 0.50, 1.90, 0.26, text="Endorse necessity", font_name=FONT_HEAD, font_size=8.6, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE)
 
-    # Progress bar 2: Formal Disclosure
-    add_textbox(slide, 0.96, gy + 0.88, 1.70, 0.26, text="Formal Disclosure", font_name=FONT_HEAD, font_size=9.5, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
-    add_rect(slide, 2.70, gy + 0.90, 5.45, 0.22, fill=LIGHT_SLATE, border=None, rounded=True, radius=0.35)
-    add_rect(slide, 2.70, gy + 0.90, 1.48, 0.22, fill=SLATE, border=None, rounded=True, radius=0.35)
-    add_textbox(slide, 4.28, gy + 0.88, 1.40, 0.26, text="Trails behind", font_name=FONT_HEAD, font_size=8.8, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
+    # Progress bar 2: Have Actually Disclosed (28%)
+    add_textbox(slide, 0.96, gy + 0.88, 1.88, 0.26, text="Have Disclosed (28%)", font_name=FONT_HEAD, font_size=9.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
+    add_rect(slide, 2.88, gy + 0.90, 5.20, 0.22, fill=LIGHT_SLATE, border=None, rounded=True, radius=0.35)
+    add_rect(slide, 2.88, gy + 0.90, 1.46, 0.22, fill=SLATE, border=None, rounded=True, radius=0.35)
+    add_textbox(slide, 4.44, gy + 0.88, 2.20, 0.26, text="Actually disclosed in practice", font_name=FONT_HEAD, font_size=8.6, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
 
     # Right Fix Badge
     add_rect(slide, 8.80, gy + 0.20, 3.64, 0.92, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
-    add_textbox(slide, 8.92, gy + 0.28, 3.40, 0.26, text="Simple Humanities Fix", font_name=FONT_HEAD, font_size=10.2, bold=True, color=TEAL, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, 8.92, gy + 0.56, 3.40, 0.48, text="Named Docs snapshots +\npreface / footnote note", font_size=9.3, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 8.92, gy + 0.28, 3.40, 0.26, text="90% Want Real Substance", font_name=FONT_HEAD, font_size=10.2, bold=True, color=TEAL, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 8.92, gy + 0.56, 3.40, 0.48, text="Brief (54%) or detailed (36%)\nnotes — not just Yes/No", font_size=9.2, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     add_citation_bar(
         slide,
         "Humphries, Leddy, Downton et al. (2025), Historical Methods 58(3):175–193 (DOI: 10.1080/01615440.2025.2500309)  •  Ma, Zhang & Wisnicki (2025), arXiv:2507.03216",
     )
-    set_notes(
-        slide,
-        """[Timing: 5:00 – 5:55]
-- In the Humanities, Humphries, Leddy, Downton et al. (2025) published a landmark study in Historical Methods evaluating commercial LLMs on 18th- and 19th-century handwritten archival English documents.
-- Notice how they documented their process: they saved exact model versions and paleographic prompts ("keep original spelling, mark illegible words"), audited outputs against human ground-truth transcriptions to catch silent modernization or hallucinations, and openly reported error rates (dropping as low as 1.8% character error rate and 3.5% word error rate).
-- Underneath, Ma, Zhang & Wisnicki (2025) surveyed Digital Humanities scholars and found a real gap: actual AI adoption for OCR, translation, and editing is growing fast, while formal methodological disclosure lags behind.
-- You don't need Git here—named Word/Docs versions plus a transparent preface or footnote closes that gap cleanly.""",
-    )
 
 
-def build_slide_8(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_8(prs: Presentation) -> None:
     """Slide 8: Literature Spotlight — Social Sciences (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="Social Sciences: Human–LLM Qualitative Coding",
-        subtitle="Benchmarking LLMs against human coders with open OSF codebooks, prompts, and reliability audits.",
         slide_num=8,
         kicker="LITERATURE SPOTLIGHT  •  SOCIAL SCIENCES",
     )
 
-    py, ph = top + 0.14, 4.46
+    py, ph = top + 0.18, 4.46
 
     # LEFT PANEL: Hybrid Qualitative Coding Workflow
     lx, lw = 0.65, 5.86
@@ -1457,7 +1376,7 @@ def build_slide_8(prs: Presentation, svg_cache: dict[str, Part]) -> None:
 
     # Text Corpus box
     add_rect(slide, lx + 0.24, ltop + 1.18, 1.38, 1.34, fill=WHITE, border=SLATE, border_pt=1.2, rounded=True, radius=0.10)
-    add_svg_icon(slide, "doc_page_slate", lx + 0.64, ltop + 1.34, width=0.58, height=0.58, svg_cache=svg_cache)
+    add_icon(slide, "doc_page_slate", lx + 0.64, ltop + 1.34, width=0.58, height=0.58)
     add_textbox(slide, lx + 0.30, ltop + 1.98, 1.26, 0.44, text="Text\nCorpus", font_name=FONT_HEAD, font_size=9.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     # Split arrows
@@ -1472,7 +1391,7 @@ def build_slide_8(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     # Bottom lane: LLMs Benchmarked
     add_rect(slide, lx + 2.22, ltop + 2.24, 2.10, 1.06, fill=LIGHT_SLATE, border=SLATE, border_pt=1.2, rounded=True, radius=0.12)
     add_textbox(slide, lx + 2.28, ltop + 2.34, 1.98, 0.28, text="LLMs Benchmarked", font_name=FONT_HEAD, font_size=10.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER)
-    add_textbox(slide, lx + 2.28, ltop + 2.68, 1.98, 0.50, text="GPT-4 • Llama 3 • Gemma\n(archived prompts)", font_size=8.6, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, lx + 2.28, ltop + 2.68, 1.98, 0.50, text="GPT-4 • Llama 3/3.1 • Gemma 2\n(Ollama local + prompts)", font_size=8.3, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     # Converge arrows to ICR Audit
     add_connector_arrow(slide, lx + 4.36, ltop + 0.96, lx + 4.74, ltop + 1.62, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
@@ -1480,7 +1399,7 @@ def build_slide_8(prs: Presentation, svg_cache: dict[str, Part]) -> None:
 
     # ICR Audit badge
     add_rect(slide, lx + 4.78, ltop + 1.14, 0.94, 1.44, fill=TEAL, border=None, rounded=True, radius=0.16)
-    add_circle_icon(slide, lx + 5.25, ltop + 1.56, 0.19, "check_teal", fill=WHITE, icon_scale=1.08, svg_cache=svg_cache)
+    add_circle_icon(slide, lx + 5.25, ltop + 1.56, 0.19, "check_teal", fill=WHITE, icon_scale=1.08)
     add_textbox(slide, lx + 4.82, ltop + 1.88, 0.86, 0.52, text="ICR\nAudit", font_name=FONT_HEAD, font_size=10.4, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     # Bottom caption
@@ -1535,8 +1454,8 @@ def build_slide_8(prs: Presentation, svg_cache: dict[str, Part]) -> None:
     # Bottom Open Replication Package box
     opy = py + ph - 1.18
     add_rect(slide, rx + 0.22, opy, rw - 0.44, 0.98, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
-    add_textbox(slide, rx + 0.38, opy + 0.10, rw - 0.76, 0.26, text="Open Replication Package:  osf.io/wg82k", font_name=FONT_HEAD, font_size=10.2, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
-    pkg_pills = ["Codebook", "Prompts", "Scripts", "Agreement"]
+    add_textbox(slide, rx + 0.38, opy + 0.10, rw - 0.76, 0.26, text="SocArXiv Preprint + Appendices:  osf.io/wg82k", font_name=FONT_HEAD, font_size=10.0, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
+    pkg_pills = ["Codebook", "Prompts", "Agreement", "GitHub Code"]
     pw = 1.22
     pgap = 0.12
     px0 = rx + 0.38
@@ -1549,24 +1468,15 @@ def build_slide_8(prs: Presentation, svg_cache: dict[str, Part]) -> None:
 
     add_citation_bar(
         slide,
-        "Than, Fan, Law, Nelson & McCall (2025), Sociological Methods & Research 54(3):849–888 (DOI: 10.1177/00491241251339188; Open OSF Archive: osf.io/wg82k)",
-    )
-    set_notes(
-        slide,
-        """[Timing: 5:55 – 6:50]
-- In Social Sciences, Than, Fan, Law, Nelson & McCall (2025) in Sociological Methods & Research ("Updating 'The Future of Coding'") systematically tested GPT-4, Llama 3, and Gemma against human hand-coding.
-- Look at the workflow on the left: humans build the gold-standard codebook, run benchmarked LLMs with documented prompts, and audit agreement code-by-code—flagging nuanced themes where human judgment must override the model (illustrated on the right).
-- Even better: they deposited the full replication package on OSF (osf.io/wg82k)—codebook, exact prompt templates, scripts, and agreement scores—so any reviewer can inspect how conclusions were reached.
-- Note for new studies starting today: existing public OSF archives like osf.io/wg82k remain permanently readable, while new projects should deposit the same 4-part replication package on Zenodo, FSU's DigiNole, or a disciplinary repo (e.g., ICPSR or QDR).""",
+        "Than, Fan, Law, Nelson & McCall (2025), Sociological Methods & Research 54(3):849–888 (DOI: 10.1177/00491241251339188; SocArXiv Preprint: osf.io/wg82k)",
     )
 
 
-def build_slide_9(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_9(prs: Presentation) -> None:
     """Slide 9: Four Visual Habits + Handoff to Mary (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="Four Habits to Start Tomorrow",
-        subtitle="Simple process habits make disclosure effortless when it's time to publish.",
         slide_num=9,
     )
 
@@ -1579,15 +1489,15 @@ def build_slide_9(prs: Presentation, svg_cache: dict[str, Part]) -> None:
 
     cw = 2.81
     gap = 0.263
-    cy_card = top + 0.08
-    ch_card = 2.74
+    cy_card = top + 0.18
+    ch_card = 2.82
     for i, (col, halo, htitle, hsub, hicon) in enumerate(habits):
         cx = 0.65 + i * (cw + gap)
         add_rect(slide, cx, cy_card, cw, ch_card, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.05)
         add_rect(slide, cx + 0.05, cy_card, cw - 0.10, 0.10, fill=col, border=None, rounded=False)
         add_circle_icon(
             slide, cx + cw / 2, cy_card + 1.02, 0.48, hicon,
-            fill=col, border=WHITE, border_pt=2.2, icon_scale=1.08, halo_fill=halo, svg_cache=svg_cache,
+            fill=col, border=WHITE, border_pt=2.2, icon_scale=1.08, halo_fill=halo,
         )
         add_textbox(
             slide, cx + 0.12, cy_card + 1.72, cw - 0.24, 0.34,
@@ -1630,17 +1540,6 @@ def build_slide_9(prs: Presentation, svg_cache: dict[str, Part]) -> None:
         fill=GOLD, text_color=DARK_GARNET, font_size=15, rounded=True, radius=0.18,
     )
 
-    set_notes(
-        slide,
-        """[Timing: 6:50 – 7:40 speaking | 7:40 – 10:00 Q&A]
-- Wrap up with four effortless habits:
-  1. Decide Day 1 where AI is allowed and where the log lives.
-  2. Match the tool—Docs, OneDrive/SharePoint, archival repos (Zenodo/DigiNole), and notebooks for writing & qualitative work; Git for code & agentic tools.
-  3. Log human verification, not just prompts.
-  4. Keep the trail share-ready so Mary's stage (disclosure & research integrity) is painless.
-- Pause for ~2 minutes of clarificatory questions, then hand off to Mary.""",
-    )
-
 
 def _draw_case1_mini(slide, x: float, y: float, w: float, h: float) -> None:
     """Native mini-diagram for Case 1: simulator.app dashboard + Replit box."""
@@ -1650,7 +1549,7 @@ def _draw_case1_mini(slide, x: float, y: float, w: float, h: float) -> None:
     btop = add_panel_with_header(
         slide, bx, by, bw, bh,
         title="simulator.app", header_fill=SLATE, body_fill=WHITE, border=BORDER,
-        header_h=0.28, title_size=8.4, window_dots=True,
+        header_h=0.28, title_size=8.4,
     )
     # Mini 4-bar chart inside browser (clear of header bar)
     bars = [(0.28, GARNET), (0.48, TEAL), (0.36, GARNET), (0.54, TEAL)]
@@ -1703,12 +1602,11 @@ def _draw_case3_mini(slide, x: float, y: float, w: float, h: float) -> None:
     )
 
 
-def build_slide_10(prs: Presentation, svg_cache: dict[str, Part]) -> None:
+def build_slide_10(prs: Presentation) -> None:
     """Slide 10: Afternoon Case Study Discussion (100% Native Editable — Zero Images)."""
     slide, top = setup_visual_slide(
         prs,
         title="Case Study Discussion: Process & Methods Lens",
-        subtitle="Afternoon Think-Pair-Share  •  Key Process Questions for Our 3 Workshop Cases",
         slide_num=10,
     )
 
@@ -1747,8 +1645,8 @@ def build_slide_10(prs: Presentation, svg_cache: dict[str, Part]) -> None:
 
     cw = 3.83
     gap = 0.27
-    cy = top + 0.04
-    ch = 5.18
+    cy = top + 0.14
+    ch = 5.26
     for idx, (ctitle, cmeta, accent, mini_fn, qs) in enumerate(cases):
         cx = 0.65 + idx * (cw + gap)
         add_rect(slide, cx, cy, cw, ch, fill=WHITE, border=BORDER, border_pt=1.0, rounded=False)
@@ -1774,32 +1672,24 @@ def build_slide_10(prs: Presentation, svg_cache: dict[str, Part]) -> None:
                 text=qtxt, font_name=FONT_HEAD, font_size=13.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.16,
             )
 
-    set_notes(
-        slide,
-        """[Afternoon Session: 1:15 – 2:00pm Think-Pair-Share | Appendix Slide]
-- Streamlined visual discussion prompts mapped directly to JP's three draft cases on Slide 3 of Slidedeck.pptx.
-- Keep slide text scannable while using mike_facilitator_guide.md for deeper follow-up probes and key takeaways.""",
-    )
-
 
 def main() -> None:
     prs = Presentation(str(TEMPLATE_PPTX))
     clear_existing_slides(prs)
-    svg_cache: dict[str, Part] = {}
 
-    build_slide_1(prs, svg_cache)
-    build_slide_2(prs, svg_cache)
-    build_slide_3(prs, svg_cache)
-    build_slide_4(prs, svg_cache)
-    build_slide_5(prs, svg_cache)
-    build_slide_6(prs, svg_cache)
-    build_slide_7(prs, svg_cache)
-    build_slide_8(prs, svg_cache)
-    build_slide_9(prs, svg_cache)
-    build_slide_10(prs, svg_cache)
+    build_slide_1(prs)
+    build_slide_2(prs)
+    build_slide_3(prs)
+    build_slide_4(prs)
+    build_slide_5(prs)
+    build_slide_6(prs)
+    build_slide_7(prs)
+    build_slide_8(prs)
+    build_slide_9(prs)
+    build_slide_10(prs)
 
     prs.save(str(OUTPUT_PPTX))
-    print(f"Successfully built fully editable {OUTPUT_PPTX} with {len(prs.slides)} slides ({len(svg_cache)} shared SVG icons embedded).")
+    print(f"Successfully built fully editable {OUTPUT_PPTX} with {len(prs.slides)} slides (pure PNG icons, Google Slides compatible).")
 
 
 if __name__ == "__main__":

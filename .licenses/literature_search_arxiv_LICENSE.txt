@@ -1,0 +1,2 @@
+arXiv API Terms Notice: Users should check the terms at https://info.arxiv.org/help/api/index.html and always check the license of papers retrieved by the skill for any restrictions.
+Timestamp: 2026-12-02T15:30:00-05:00

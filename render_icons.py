@@ -1,9 +1,9 @@
-"""Generate standalone crisp 64x64 vector SVG icons (plus 256x256 transparent PNG fallbacks).
+"""Generate standalone crisp 64x64 SVG icon sources + high-res 512x512 transparent PNGs.
 
-Every icon is authored with clean, minimal SVG primitives so Microsoft PowerPoint
-renders infinitely sharp vectors via OOXML <asvg:svgBlip> and supports
-Right-Click -> "Convert to Shape" cleanly. Matching transparent PNG fallbacks
-ensure identical rendering in macOS Quick Look, Google Slides, and older viewers.
+Every icon is authored with clean, minimal SVG primitives and rasterized at 8x
+scale (512x512 transparent PNGs; 768x576 for 96x72) so they embed via standard
+OOXML <a:blip r:embed="..."/> and import cleanly into Google Slides, Microsoft
+PowerPoint (including open/edit/save round-trips), Keynote, and Quick Look.
 
 Run via:
     uv run --with resvg-py python3 render_icons.py
@@ -324,8 +324,8 @@ ICONS: dict[str, tuple[str, int, int]] = {
 }
 
 
-def render_png_fallback(svg_path: Path, png_path: Path, vb_w: int, vb_h: int) -> None:
-    scale = 4  # 256x256 (or 384x288 for 96x72)
+def render_png_icon(svg_path: Path, png_path: Path, vb_w: int, vb_h: int) -> None:
+    scale = 8  # 512x512 (or 768x576 for 96x72) — 700-2500+ DPI at slide icon sizes
     out_w, out_h = vb_w * scale, vb_h * scale
     try:
         import resvg_py  # type: ignore
@@ -350,17 +350,17 @@ def render_png_fallback(svg_path: Path, png_path: Path, vb_w: int, vb_h: int) ->
         )
         return
 
-    raise RuntimeError("Need either `resvg-py` (`uv run --with resvg-py`) or `inkscape` to generate PNG icon fallbacks.")
+    raise RuntimeError("Need either `resvg-py` (`uv run --with resvg-py`) or `inkscape` to generate PNG icons.")
 
 
 def main() -> None:
-    print(f"Rendering {len(ICONS)} standalone SVG icons (+ PNG fallbacks) into {ICONS_DIR}")
+    print(f"Rendering {len(ICONS)} standalone SVG sources + 512x512 transparent PNG icons into {ICONS_DIR}")
     for name, (body, vb_w, vb_h) in ICONS.items():
         svg_path = ICONS_DIR / f"{name}.svg"
         png_path = ICONS_DIR / f"{name}.png"
         svg_path.write_text(svg_wrap(body, vb_w, vb_h), encoding="utf-8")
-        render_png_fallback(svg_path, png_path, vb_w, vb_h)
-    print(f"Generated {len(ICONS)} SVG + PNG icon pairs successfully.")
+        render_png_icon(svg_path, png_path, vb_w, vb_h)
+    print(f"Generated {len(ICONS)} SVG + high-res PNG icon pairs successfully.")
 
 
 if __name__ == "__main__":

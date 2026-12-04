@@ -10,9 +10,10 @@ In keeping with the presentation's own core message, this repository tracks the 
 | :--- | :--- |
 | [initial_instructions.md](./initial_instructions.md) | Workshop run-of-show and facilitator topic assignments |
 | [Slidedeck.pptx](./Slidedeck.pptx) | Base FSU Creative Theme PowerPoint template (kept intact; used as input by `build_mike_deck.py`) |
-| [render_icons.py](./render_icons.py) | Generates 24 standalone 64×64 vector SVG icons (plus transparent PNG fallbacks) into `assets/icons/` for OOXML `<asvg:svgBlip>` embedding |
-| [build_mike_deck.py](./build_mike_deck.py) | Assembles the 10-slide fully editable PowerPoint deck (`Slidedeck_Mike.pptx`) using native PowerPoint shapes, connectors, FSU theme color bindings, embedded SVG icons, and paced speaker notes |
+| [render_icons.py](./render_icons.py) | Generates 24 standalone 64×64 SVG icon sources and high-res 512×512 transparent PNG icons into `assets/icons/` for full PowerPoint + Google Slides compatibility |
+| [build_mike_deck.py](./build_mike_deck.py) | Assembles the 10-slide fully editable PowerPoint deck (`Slidedeck_Mike.pptx`) using native PowerPoint shapes, connectors, FSU theme color bindings, and high-res transparent PNG icons (without slide notes) |
 | [mike_facilitator_guide.md](./mike_facilitator_guide.md) | 10-minute pacing cue sheet, verified English-language literature sheet (DOIs & open repos), afternoon case study probes, and a copy-paste AI Use Log template |
+| [paper_summaries/](./paper_summaries/) | Per-paper summaries of all 5 recommended references focusing on AI methodology, verification practices, and author self-disclosure |
 | [planning/](./planning/) | Chronological AI planning and walkthrough artifacts documenting how the presentation evolved |
 | [sessions/](./sessions/) | Session history summaries logging prompts, human course corrections, verified citations, and verification checks |
 
@@ -21,7 +22,7 @@ In keeping with the presentation's own core message, this repository tracks the 
 Requires [`uv`](https://docs.astral.sh/uv/) (Python dependencies are resolved automatically on run):
 
 ```bash
-# 1. Generate standalone SVG icons (+ transparent PNG fallbacks) into assets/icons/
+# 1. Generate standalone SVG icon sources + 512x512 transparent PNGs into assets/icons/
 uv run --with resvg-py python3 render_icons.py
 
 # 2. Build fully editable Slidedeck_Mike.pptx from Slidedeck.pptx + assets/icons/
