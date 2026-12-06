@@ -1674,136 +1674,222 @@ def build_slide_9(prs: Presentation) -> None:
     )
 
 
-def _draw_case1_mini(slide, x: float, y: float, w: float, h: float) -> None:
-    """Native mini-diagram for Case 1: simulator.app dashboard + Replit box."""
-    add_rect(slide, x, y, w, h, fill=LIGHT_SLATE, border=None, rounded=True, radius=0.12)
-    # Mini browser window
-    bx, by, bw, bh = x + 0.16, y + 0.18, 1.90, h - 0.36
-    btop = add_panel_with_header(
-        slide, bx, by, bw, bh,
-        title="simulator.app", header_fill=SLATE, body_fill=WHITE, border=BORDER,
-        header_h=0.28, title_size=8.4,
+def build_case_study_slide(
+    prs: Presentation,
+    slide_num: int,
+    title: str,
+    accent: ColorSpec,
+    scenario: str,
+    facts: Sequence[tuple[str, str]],
+    prompts: Sequence[tuple[str, ColorSpec, ColorSpec, str]],
+) -> None:
+    """Reusable full-page afternoon Case Study discussion slide (Think-Pair-Share)."""
+    slide, top = setup_visual_slide(
+        prs,
+        title=title,
+        slide_num=slide_num,
     )
-    # Mini 4-bar chart inside browser (clear of header bar)
-    bars = [(0.28, GARNET), (0.48, TEAL), (0.36, GARNET), (0.54, TEAL)]
-    base_y = by + bh - 0.10
-    for bi, (bar_h, bcol) in enumerate(bars):
-        add_rect(slide, bx + 0.20 + bi * 0.40, base_y - bar_h, 0.24, bar_h, fill=bcol, border=None)
-    # Replit box
-    rx, ry, rw, rh = x + 2.22, y + 0.20, w - 2.38, h - 0.40
-    add_rect(slide, rx, ry, rw, rh, fill=WHITE, border=SLATE, border_pt=1.0, rounded=True, radius=0.12)
-    add_textbox(slide, rx + 0.04, ry + 0.08, rw - 0.08, 0.26, text="</> Replit", font_name=FONT_HEAD, font_size=9.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER)
-    add_textbox(slide, rx + 0.04, ry + 0.38, rw - 0.08, 0.46, text="Vibe-coded\nlogic?", font_size=8.6, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
+    py = top + 0.16
+    ph = 4.46
 
-def _draw_case2_mini(slide, x: float, y: float, w: float, h: float) -> None:
-    """Native mini-diagram for Case 2: triage chat bubbles + v1->v2 drift badge."""
-    add_rect(slide, x, y, w, h, fill=LIGHT_GARNET, border=None, rounded=True, radius=0.12)
-    add_label_shape(
-        slide, x + 0.18, y + 0.20, 1.62, 0.44,
-        text="User triage query", fill=WHITE, text_color=INK, border=GARNET, border_pt=1.0,
-        font_name=FONT_BODY, font_size=8.6, bold=False, rounded=True, radius=0.22,
+    # === LEFT PANEL: Plain-English Scenario + 2x2 At-a-Glance Fact Tiles ===
+    lx, lw = 0.65, 5.66
+    ltop = add_panel_with_header(
+        slide, lx, py, lw, ph,
+        title="The Scenario",
+        header_fill=accent, body_fill=WHITE, border=BORDER, header_h=0.50, title_size=13.4,
     )
-    add_label_shape(
-        slide, x + 0.56, y + 0.74, 1.62, 0.44,
-        text="Gemini referral", fill=GARNET, text_color=WHITE, border=None,
-        font_size=8.6, rounded=True, radius=0.22,
-    )
-    rx, ry, rw, rh = x + 2.34, y + 0.20, w - 2.50, h - 0.40
-    add_rect(slide, rx, ry, rw, rh, fill=WHITE, border=DARK_GOLD, border_pt=1.0, rounded=True, radius=0.12)
-    add_textbox(slide, rx + 0.04, ry + 0.08, rw - 0.08, 0.26, text="v1 → v2?", font_name=FONT_HEAD, font_size=9.4, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER)
-    add_textbox(slide, rx + 0.04, ry + 0.38, rw - 0.08, 0.46, text="FSU +\nFDOH", font_name=FONT_HEAD, font_size=8.8, bold=True, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-
-def _draw_case3_mini(slide, x: float, y: float, w: float, h: float) -> None:
-    """Native mini-diagram for Case 3: Claude Code branching to Scripts + Composite Cases."""
-    add_rect(slide, x, y, w, h, fill=LIGHT_TEAL, border=None, rounded=True, radius=0.12)
-    hub_cx, hub_cy = x + 0.68, y + h / 2
-    add_circle(slide, hub_cx, hub_cy, 0.38, fill=TEAL, border=WHITE, border_pt=1.8)
-    add_textbox(slide, hub_cx - 0.34, hub_cy - 0.26, 0.68, 0.52, text="Claude\nCode", font_name=FONT_HEAD, font_size=8.8, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_connector_arrow(slide, hub_cx + 0.40, hub_cy - 0.12, x + 1.66, y + 0.40, color=TEAL, width_pt=2.0, arrow_w="sm", arrow_len="sm")
-    add_connector_arrow(slide, hub_cx + 0.40, hub_cy + 0.12, x + 1.66, y + h - 0.40, color=GARNET, width_pt=2.0, arrow_w="sm", arrow_len="sm")
-    add_label_shape(
-        slide, x + 1.72, y + 0.19, w - 1.90, 0.42,
-        text="Analytics Scripts", fill=WHITE, text_color=TEAL, border=TEAL, border_pt=1.0,
-        font_size=8.8, rounded=True, radius=0.18,
+    add_textbox(
+        slide, lx + 0.24, ltop + 0.18, lw - 0.48, 1.58,
+        text=scenario,
+        font_name=FONT_BODY, font_size=12.4, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.28,
     )
+    add_rect(slide, lx + 0.24, ltop + 1.84, lw - 0.48, 0.02, fill=SUBTLE_LINE, border=None)
+
+    # 2x2 key fact tiles (mirrors JP's 4 variation axes: Data, AI Tool, Sponsor, Venues)
+    fw = 2.50
+    fh = 0.86
+    fgap_x = 0.18
+    fgap_y = 0.14
+    for idx, (flbl, fval) in enumerate(facts):
+        r_i, c_i = divmod(idx, 2)
+        fx = lx + 0.24 + c_i * (fw + fgap_x)
+        fy = ltop + 2.00 + r_i * (fh + fgap_y)
+        add_rect(slide, fx, fy, fw, fh, fill=LIGHT_BG, border=BORDER, border_pt=0.8, rounded=True, radius=0.10)
+        add_textbox(
+            slide, fx + 0.12, fy + 0.08, fw - 0.24, 0.24,
+            text=flbl, font_name=FONT_HEAD, font_size=8.6, bold=True, color=accent, valign=MSO_ANCHOR.MIDDLE,
+        )
+        add_textbox(
+            slide, fx + 0.12, fy + 0.32, fw - 0.24, 0.48,
+            text=fval, font_name=FONT_HEAD, font_size=10.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.14,
+        )
+
+    # === RIGHT PANEL: Table Discussion Questions Across All 3 Workshop Lenses ===
+    rx, rw = 6.56, 6.12
+    rtop = add_panel_with_header(
+        slide, rx, py, rw, ph,
+        title="Table Discussion Questions",
+        header_fill=DARK_GOLD, body_fill=LIGHT_BG, border=BORDER, header_h=0.50, title_size=13.4,
+    )
+
+    qh = 1.12
+    qgap = 0.16
+    for qi, (lens_lbl, lcol, lbg, qtxt) in enumerate(prompts):
+        qy = rtop + 0.16 + qi * (qh + qgap)
+        add_rect(slide, rx + 0.20, qy, rw - 0.40, qh, fill=WHITE, border=BORDER, border_pt=0.9, rounded=True, radius=0.10)
+        add_rect(slide, rx + 0.20, qy + 0.10, 0.08, qh - 0.20, fill=lcol, border=None)
+        add_label_shape(
+            slide, rx + 0.40, qy + 0.10, 1.96, 0.26,
+            text=lens_lbl, fill=lbg, text_color=lcol, border=lcol, border_pt=0.7,
+            font_size=8.4, rounded=True, radius=0.28, pad_lr=0.04,
+        )
+        add_textbox(
+            slide, rx + 0.40, qy + 0.40, rw - 0.74, 0.64,
+            text=qtxt, font_name=FONT_HEAD, font_size=11.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18,
+        )
+
+    # === BOTTOM STRIP: Think-Pair-Share Flow Cue ===
+    by = 6.02
+    bh = 0.58
+    add_rect(slide, 0.65, by, 12.03, bh, fill=LIGHT_GOLD, border=GOLD, border_pt=1.1, rounded=True, radius=0.20)
     add_label_shape(
-        slide, x + 1.72, y + h - 0.61, w - 1.90, 0.42,
-        text="Composite Cases", fill=WHITE, text_color=GARNET, border=GARNET, border_pt=1.0,
-        font_size=8.8, rounded=True, radius=0.18,
+        slide, 0.80, by + 0.10, 2.16, 0.38,
+        text="Think – Pair – Share:", fill=GARNET, text_color=WHITE, font_size=10.6, rounded=True, radius=0.26,
+    )
+    add_textbox(
+        slide, 3.12, by + 0.04, 9.38, bh - 0.08,
+        text="Read & reflect (2 min)   →   Discuss at your table (8 min)   →   Full-room share",
+        font_name=FONT_HEAD, font_size=11.6, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
     )
 
 
 def build_slide_10(prs: Presentation) -> None:
-    """Slide 10: Afternoon Case Study Discussion (100% Native Editable — Zero Images)."""
-    slide, top = setup_visual_slide(
+    """Slide 10: Case Study 1 — Job Outcomes Dashboard & Simulator."""
+    build_case_study_slide(
         prs,
-        title="Case Study Discussion: Process & Methods Lens",
         slide_num=10,
+        title="Case Study 1: Job Outcomes Dashboard & Simulator",
+        accent=SLATE,
+        scenario=(
+            "A research team studies post-graduation job outcomes by academic major using "
+            "public labor statistics. To share results widely, the team uses Replit to "
+            "“vibe code” a public-facing interactive dashboard and simulator alongside "
+            "manuscripts planned for Elsevier and Oxford University Press."
+        ),
+        facts=[
+            ("DATA & RISK", "Public labor statistics\n(low sensitivity)"),
+            ("AI TOOL & ROLE", "Replit — “vibe-coded”\ndashboard & simulator"),
+            ("SPONSOR", "Spencer Foundation\n(private foundation)"),
+            ("TARGET VENUES", "Elsevier & Oxford\nUniversity Press"),
+        ],
+        prompts=[
+            (
+                "INPUTS & DATA",
+                SLATE,
+                LIGHT_SLATE,
+                "Even with public labor data, what data-provenance or licensing checks should happen before uploading into Replit?",
+            ),
+            (
+                "PROCESS & METHODS",
+                GARNET,
+                LIGHT_GARNET,
+                "How do you verify “vibe-coded” simulation math—and what Git/version trail ties a live dashboard to your published paper?",
+            ),
+            (
+                "OUTPUTS & DISCLOSURE",
+                TEAL,
+                LIGHT_TEAL,
+                "How should Replit’s role be disclosed to Spencer Foundation, Elsevier/OUP, and public users of the simulator?",
+            ),
+        ],
     )
 
-    cases = [
-        (
-            "CASE 1: Job Outcomes",
-            "Replit • Spencer Fdn • Elsevier / OUP",
-            SLATE,
-            _draw_case1_mini,
-            [
-                "How do you verify 'vibe-coded' simulation math?",
-                "What Git / version trail backs a live public dashboard?",
-            ],
-        ),
-        (
-            "CASE 2: Triage Chatbot",
-            "Gemini • FDOH • Springer / Sage",
-            GARNET,
-            _draw_case2_mini,
-            [
-                "How do you track prompt & silent model drift?",
-                "Who approves & logs updates across FSU + FDOH?",
-            ],
-        ),
-        (
-            "CASE 3: Elderly QoL",
-            "Claude Code • NIH/NIA • Mobility + Interviews",
-            TEAL,
-            _draw_case3_mini,
-            [
-                "How do Git diffs audit multi-file agentic edits?",
-                "How do you separate real interviews from composite cases?",
-            ],
-        ),
-    ]
 
-    cw = 3.83
-    gap = 0.27
-    cy = top + 0.14
-    ch = 5.26
-    for idx, (ctitle, cmeta, accent, mini_fn, qs) in enumerate(cases):
-        cx = 0.65 + idx * (cw + gap)
-        add_rect(slide, cx, cy, cw, ch, fill=WHITE, border=BORDER, border_pt=1.0, rounded=False)
-        add_label_shape(
-            slide, cx, cy, cw, 0.54, text=ctitle, fill=accent, text_color=WHITE, font_size=15, align=PP_ALIGN.LEFT, pad_lr=0.16
-        )
-        # 100% Native mini visual header inside card
-        mini_fn(slide, cx + 0.12, cy + 0.66, cw - 0.24, 1.38)
-        # Tag line
-        add_textbox(
-            slide, cx + 0.14, cy + 2.12, cw - 0.28, 0.34,
-            text=cmeta, font_name=FONT_HEAD, font_size=11.2, bold=True, color=accent, align=PP_ALIGN.CENTER,
-        )
-        add_rect(slide, cx + 0.20, cy + 2.50, cw - 0.40, 0.02, fill=BORDER, border=None)
+def build_slide_11(prs: Presentation) -> None:
+    """Slide 11: Case Study 2 — Youth Mental Health Triage Chatbot."""
+    build_case_study_slide(
+        prs,
+        slide_num=11,
+        title="Case Study 2: Youth Mental Health Triage Chatbot",
+        accent=GARNET,
+        scenario=(
+            "Faculty researchers partner with the Florida Department of Health (FDOH) to "
+            "build a custom Gemini-powered referral and triage chatbot for young adults "
+            "seeking mental health support. Funded by faculty discretionary funds, the "
+            "team plans to evaluate and publish outcomes with Springer and Sage."
+        ),
+        facts=[
+            ("DATA & RISK", "Youth mental health\nqueries (high risk)"),
+            ("AI TOOL & ROLE", "Google Gemini — custom\nreferral & triage bot"),
+            ("SPONSOR & PARTNER", "Discretionary funds\n+ Florida Dept. of Health"),
+            ("TARGET VENUES", "Springer & Sage"),
+        ],
+        prompts=[
+            (
+                "INPUTS & DATA",
+                SLATE,
+                LIGHT_SLATE,
+                "What IRB, privacy, and data-retention guardrails are required before young adults enter mental health queries into Gemini?",
+            ),
+            (
+                "PROCESS & METHODS",
+                GARNET,
+                LIGHT_GARNET,
+                "When the prompt and Gemini model ARE the intervention, how do FSU and FDOH track prompt edits, model drift, and safety tests?",
+            ),
+            (
+                "OUTPUTS & DISCLOSURE",
+                TEAL,
+                LIGHT_TEAL,
+                "What error rates, safety limits, and AI disclosures must be communicated to users, FDOH, and Springer/Sage reviewers?",
+            ),
+        ],
+    )
 
-        # Two crisp visual question tiles
-        for qi, qtxt in enumerate(qs):
-            qy = cy + 2.66 + qi * 1.18
-            add_rect(slide, cx + 0.16, qy, cw - 0.32, 1.02, fill=LIGHT_BG, border=BORDER, border_pt=0.8, rounded=True, radius=0.08)
-            add_rect(slide, cx + 0.16, qy, 0.09, 1.02, fill=accent, border=None)
-            add_textbox(
-                slide, cx + 0.34, qy + 0.08, cw - 0.58, 0.86,
-                text=qtxt, font_name=FONT_HEAD, font_size=13.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.16,
-            )
+
+def build_slide_12(prs: Presentation) -> None:
+    """Slide 12: Case Study 3 — Elderly Quality-of-Life & Mobility Study."""
+    build_case_study_slide(
+        prs,
+        slide_num=12,
+        title="Case Study 3: Elderly Quality-of-Life & Mobility Study",
+        accent=TEAL,
+        scenario=(
+            "An NIH/NIA-funded study examines social network effects on elderly quality "
+            "of life using sensitive cell phone mobility data alongside qualitative "
+            "surveys and interviews. The team uses Claude Code directly in its project "
+            "folder for analytics support and to generate composite qualitative cases."
+        ),
+        facts=[
+            ("DATA & RISK", "Cell mobility + interviews\n(high risk / PII)"),
+            ("AI TOOL & ROLE", "Claude Code — analytics\n& composite cases"),
+            ("SPONSOR", "NIH / National Institute\non Aging (federal)"),
+            ("TARGET VENUES", "TBD (NIH Data Mgmt &\nSharing expectations)"),
+        ],
+        prompts=[
+            (
+                "INPUTS & DATA",
+                SLATE,
+                LIGHT_SLATE,
+                "Can identifiable mobility traces or interview transcripts be exposed to Claude Code—and what protections does NIH require?",
+            ),
+            (
+                "PROCESS & METHODS",
+                GARNET,
+                LIGHT_GARNET,
+                "How do Git diffs let the PI audit multi-file agentic edits, and how do you keep real transcripts separate from AI composites?",
+            ),
+            (
+                "OUTPUTS & DISCLOSURE",
+                TEAL,
+                LIGHT_TEAL,
+                "When are AI-generated “composite cases” acceptable in qualitative research—and how must they be labeled for readers?",
+            ),
+        ],
+    )
 
 
 def main() -> None:
@@ -1820,6 +1906,8 @@ def main() -> None:
     build_slide_8(prs)
     build_slide_9(prs)
     build_slide_10(prs)
+    build_slide_11(prs)
+    build_slide_12(prs)
 
     prs.save(str(OUTPUT_PPTX))
     print(f"Successfully built fully editable {OUTPUT_PPTX} with {len(prs.slides)} slides (pure PNG icons, Google Slides compatible).")

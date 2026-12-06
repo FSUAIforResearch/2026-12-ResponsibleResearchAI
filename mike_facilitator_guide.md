@@ -19,7 +19,7 @@
 | **7** | **Humanities** Literature Spotlight | 0:55 | 5:55 | Archival transcription diagram (`50 Archival Pages` → `Human Proofed Key` vs. `Handwriting OCR + LLMs, 50× faster • 10 runs` → `Scholar Audit`) + 3-bar Modified WER staircase (`13.2%` Handwriting OCR → `8.9%` Claude 3.5 → `3.5%` Cross-Model OCR + Claude, `1.8%` char error; strict `9.0%`/`3.0%`) + `Transcription_Pearl` GitHub package (*Humphries et al. 2025*; supplemental DH disclosure gap: *Ma et al. 2025*). |
 | **8** | **Social Sciences** Literature Spotlight | 0:55 | 6:50 | Hybrid qualitative coding diagram (`1,253 News Articles` → `Human Coders: 14-page codebook` vs. `Local LLMs + GPT-4, Published prompt • temp = 0` → `Reliability Audit`) + 2-bar real agreement split (`74–91%` Unanimous Agreement vs. `9–26%` Model Disagreements → `Human review!`; local Llama 3 / Gemma 2 matched GPT-4; Fleiss's κ = `0.62–0.88`) + SocArXiv preprint & appendices (`osf.io/wg82k`) (*Than et al. 2025*). |
 | **9** | Four Habits + Repo Trail & Q&A | 0:50 + 2:20 Q&A | 10:00 | Recap 4 concrete habits, closing takeaway + live link to this presentation's Git AI audit trail, invite quick Q&A. |
-| **10** | Case Study Discussion: Process Lens | Afternoon | 1:15–2:00pm | Streamlined visual cards for JP's 3 draft cases (think-pair-share). |
+| **10–12** | Case Studies 1–3: Think-Pair-Share | Afternoon | 1:15–2:00pm | Three dedicated full-page discussion slides (one per case: *Job Outcomes Dashboard*, *Youth Mental Health Triage Chatbot*, *Elderly Quality-of-Life & Mobility Study*), each with a plain-English scenario, 4 key-fact tiles, and 3 table questions spanning Inputs, Process, and Outputs. |
 
 ---
 
@@ -59,7 +59,7 @@ Every example featured on Slides 5–8 is grounded in recent (2024–2026), Engl
 
 ## 3. Afternoon Think-Pair-Share: Mike's Case Study Questions (Process & Methods Lens)
 
-Aligned with Jared's (JP's) three draft case studies on Slide 3 of [Slidedeck.pptx](./Slidedeck.pptx) and visualized on **Slide 10** of [Slidedeck_Mike.pptx](./Slidedeck_Mike.pptx).
+Aligned with Jared's (JP's) three draft case studies on Slide 3 of [Slidedeck.pptx](./Slidedeck.pptx) and presented as dedicated full-page Think-Pair-Share slides on **Slides 10–12** of [Slidedeck_Mike.pptx](./Slidedeck_Mike.pptx).
 
 ### Case 1: Job Outcomes by Academic Major (Public Dashboard & Simulator)
 - **Context:** Public labor statistics • Spencer Foundation • Elsevier & Oxford UP • **Replit** used to vibe code a public-facing dashboard and simulator.
