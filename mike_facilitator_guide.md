@@ -12,30 +12,34 @@
 | :---: | :--- | :---: | :---: | :--- |
 | **1** | Section Hero: Process & AI-Integrated Methods | 0:20 | 0:20 | Bridge from Bobby (*Inputs*) → **Mike (*Process*)** → Mary (*Outputs*). |
 | **2** | Document AI Like Any Research Instrument | 0:45 | 1:05 | 1-to-1 *Standard Methods ↔ AI-Integrated Methods* comparison (4 rows) + bottom 4-trigger *Don't wait for:* strip (*Journal Disclosure, Model Drift, Team Handoff, Peer Review*). |
-| **3** | Track at Milestones, Not Keystrokes | 0:45 | 1:50 | Noisy day-to-day chats (*Skip*) collapsing into 4 verified tool-agnostic milestones (*Scope & Plan, Data & Sources, Analysis & Coding, Final Draft & Share*) + bottom *Simple Litmus Test* bar. |
-| **4** | Everyday Tracking Tools (No Code Required) | 1:00 | 2:50 | 4 flat-UI mockups: AI Use Log, Word Track Changes, OSF Registries + OneDrive + Zenodo/DigiNole, Lab Notebooks & Qualitative Memos. *(Note: OSF Projects sunset Nov 16, 2026; existing projects go read-only Feb 19, 2027.)* |
-| **5** | When AI Edits Your Files Directly: Enter Git | 1:15 | 4:05 | Chat (`1→1`) vs. Agent (`1→5 files`) + Git Branch Rail & Red/Green Diff UI + `GitHub → Zenodo (DOI)` + *Bridgeford et al. (2026)*. |
-| **6** | **STEM** Literature Spotlight | 0:55 | 5:00 | `PromptLab` (24 prompts × 6 models, 94.4% pass, Zenodo DOI) + Git safety-net commits & avoiding "paper tests" (*Sharpton et al. 2026; Bridgeford et al. 2026*). |
+| **3** | Track at Milestones, Not Keystrokes | 0:45 | 1:50 | Minimal 1-line *Skip the messy chats* strip → open horizontal `1 → 2 → 3 → 4` milestone timeline (*Scope & Plan → Data & Sources → Analysis & Coding → Final Draft & Share*) → single-line *Rule of Thumb* bar. |
+| **4** | Everyday Tracking Tools (No Code Required) | 1:00 | 2:50 | 3 low-density columns: **Log It** (clean `A–D` spreadsheet with 3 cross-disciplinary rows), **Save Named Versions** (Word/Google Docs `Draft_v1_pre-AI` → `v2_AI-edit` → `v3_reviewed` + Track Changes), and **Plan, Store & Archive** (`OSF Registries` → `FSU OneDrive` → `Zenodo / DigiNole`). *(Verbal note if asked: OSF Projects retired Nov 16, 2026; existing projects go read-only Feb 19, 2027.)* |
+| **5** | When AI Edits Your Files Directly: Enter Git | 1:15 | 4:05 | Chat (`1→1`) vs. Agentic AI (`Claude Code, Codex`, `1→4 files`) + Git `Snapshots & Sandboxes` (`Pre-AI → Sandbox Edit → Review & Merge`) + `clean.py` diff + `Local & private (GitHub Desktop, VS Code)` + *Bridgeford et al. (2026)*. |
+| **6** | **STEM** Literature Spotlight | 0:55 | 5:00 | Ecological data extraction audit: 100 plant disease reports via scripted R API (`text-bison-001`, `temp=0`, >50× faster, Figshare archive) — >90% accuracy on names (`100%` Country, `98.1%` Pathogen, `91.7%` Host) vs. `34.0%` Coordinates & `23.8%` Incidence (53 hallucinated `100%` values on NA reports) (*Gougherty & Clipp 2024*). |
 | **7** | **Humanities** Literature Spotlight | 0:55 | 5:55 | 18th–19th c. archival transcription audit (1.8% modified CER / 3.5% modified WER via HTR + Claude; 3.0%/9.0% strict) + DH survey disclosure gap (63% endorse vs. 28% disclosed) (*Humphries et al. 2025; Ma et al. 2025*). |
 | **8** | **Social Sciences** Literature Spotlight | 0:55 | 6:50 | Hybrid human/LLM qualitative coding (local Ollama + GPT-4, Fleiss's κ = 0.62–0.88) + SocArXiv preprint & appendices (`osf.io/wg82k`) + GitHub code (*Than et al. 2025*). |
-| **9** | Four Habits + Handoff to Mary & Q&A | 0:50 + 2:20 Q&A | 10:00 | Recap 4 icon habits, quote handoff to Mary, invite 1–2 quick clarificatory questions. |
+| **9** | Four Habits + Handoff to Mary & Q&A | 0:50 + 2:20 Q&A | 10:00 | Recap 4 icon habits, closing takeaway handoff to Mary, invite 1–2 quick clarificatory questions. |
 | **10** | Case Study Discussion: Process Lens | Afternoon | 1:15–2:00pm | Streamlined visual cards for JP's 3 draft cases (think-pair-share). |
 
 ---
 
 ## 2. Verified English-Language Literature Reference Sheet
 
-Every example featured on Slides 5–8 is grounded in recent (2025–2026), English-language scholarly literature (detailed per-paper methodology and AI-disclosure summaries live in [paper_summaries/](./paper_summaries/)):
+Every example featured on Slides 5–8 is grounded in recent (2024–2026), English-language scholarly literature (detailed per-paper methodology and AI-disclosure summaries live in [paper_summaries/](./paper_summaries/)):
 
 ### STEM
-1. **Sharpton, T., Davis II, E. W., & Alexiev, A. (2026).** *A practical risk framework for large language model use in life science research.* **PLOS Computational Biology**, 22(9), e1014776.  
-   - **DOI:** `10.1371/journal.pcbi.1014776` (`PMC13581008`)  
-   - **Open Repository & Zenodo Archive:** `https://github.com/SharptonLab/PromptLab` (`10.5281/zenodo.20855199`)  
-   - **Talking Point:** Unites upstream prompt constraints, risk-calibrated verification, and a 4-question documentation framework (applied to the authors' own `AI disclosure` section). Its CC-BY-4.0 `PromptLab` library tests 24 runnable prompts across 6 models (144 cells, 94.4% pass rate) with 3-reviewer audit trails on a dedicated Git branch (`resubmission-evidence`) and Zenodo DOI.
-2. **Bridgeford, E. W., Campbell, I. D., Chen, Z., Lin, Z., Ritz, H., Vandekerckhove, J., & Poldrack, R. A. (2026).** *Twelve quick tips for AI-assisted coding in science.* **PLOS Computational Biology**, 22(7), e1014428.  
+1. **Gougherty, A. V., & Clipp, H. L. (2024).** *Testing the reliability of an AI-based large language model to extract ecological information from the scientific literature.* **npj Biodiversity**, 3, 13. *(Slide 6 Spotlight)*  
+   - **DOI:** `10.1038/s44185-024-00043-9` (`PMC11332232`)  
+   - **Open Data & R Script (Figshare):** `10.6084/m9.figshare.24646302`  
+   - **Talking Point:** Scripted R API extraction (`text-bison-001`, `temp = 0`, verbatim prompt, 13 API safety-filter refusals transparently logged) ran **>50× faster** than a blind human reviewer (5 min vs. 268 min across 100 tree disease reports). Field-by-field auditing revealed **100% Country / 98.1% Pathogen / 91.7% Host** accuracy, but **34.0% Coordinates** and **23.8% Incidence** (hallucinating `100%` on 53 reports with no incidence data despite `"use NA"` instructions)—proving why human QA must test every field.
+2. **Bridgeford, E. W., Campbell, I. D., Chen, Z., Lin, Z., Ritz, H., Vandekerckhove, J., & Poldrack, R. A. (2026).** *Twelve quick tips for AI-assisted coding in science.* **PLOS Computational Biology**, 22(7), e1014428. *(Slide 5)*  
    - **DOI:** `10.1371/journal.pcbi.1014428` (`PMC13405308`)  
    - **Companion Jupyter Book:** `https://poldracklab.org/12qt_ai_assisted_coding`  
-   - **Talking Point:** Recommends incremental **Git commits** as rollback safety nets before agentic edits (Claude Code, Cursor), externally managed context/memory files, human-authored tests to catch AI-generated **"paper tests,"** and Tip 12 workflow documentation—while noting that stochastic AI chats aren't strictly reproducible, making versioned code primary.
+   - **Talking Point:** Recommends incremental **Git commits** as rollback safety nets before agentic edits (Claude Code, Codex), externally managed context/memory files, human-authored tests to catch AI-generated **"paper tests,"** and Tip 12 workflow documentation—while noting that stochastic AI chats aren't strictly reproducible, making versioned code primary.
+3. **Sharpton, T., Davis II, E. W., & Alexiev, A. (2026).** *A practical risk framework for large language model use in life science research.* **PLOS Computational Biology**, 22(9), e1014776. *(Supplemental Reference)*  
+   - **DOI:** `10.1371/journal.pcbi.1014776` (`PMC13581008`)  
+   - **Open Repository & Zenodo Archive:** `https://github.com/SharptonLab/PromptLab` (`10.5281/zenodo.20855199`)  
+   - **Talking Point:** Supplemental life-science risk & documentation framework (`PromptLab`: 24 runnable prompts × 6 models, 94.4% pass rate, 3-reviewer Git audit branch + Zenodo DOI).
 
 ### Humanities
 3. **Humphries, M., Leddy, L. C., Downton, Q., Legace, M., McConnell, J., Murray, I., & Spence, E. (2025).** *Unlocking the Archives: Using Large Language Models to Transcribe Handwritten Historical Documents.* **Historical Methods: A Journal of Quantitative and Interdisciplinary History**, 58(3), 175–193.  

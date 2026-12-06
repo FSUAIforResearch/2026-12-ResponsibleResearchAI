@@ -13,7 +13,7 @@ In keeping with the presentation's own core message, this repository tracks the 
 | [render_icons.py](./render_icons.py) | Generates 24 standalone 64×64 SVG icon sources and high-res 512×512 transparent PNG icons into `assets/icons/` for full PowerPoint + Google Slides compatibility |
 | [build_mike_deck.py](./build_mike_deck.py) | Assembles the 10-slide fully editable PowerPoint deck (`Slidedeck_Mike.pptx`) using native PowerPoint shapes, connectors, FSU theme color bindings, and high-res transparent PNG icons (without slide notes) |
 | [mike_facilitator_guide.md](./mike_facilitator_guide.md) | 10-minute pacing cue sheet, verified English-language literature sheet (DOIs & open repos), afternoon case study probes, and a copy-paste AI Use Log template |
-| [paper_summaries/](./paper_summaries/) | Per-paper summaries of all 5 recommended references focusing on AI methodology, verification practices, and author self-disclosure |
+| [paper_summaries/](./paper_summaries/) | Per-paper summaries of all 6 recommended references focusing on AI methodology, verification practices, and author self-disclosure |
 | [planning/](./planning/) | Chronological AI planning and walkthrough artifacts documenting how the presentation evolved |
 | [sessions/](./sessions/) | Session history summaries logging prompts, human course corrections, verified citations, and verification checks |
 

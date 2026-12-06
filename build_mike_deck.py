@@ -734,313 +734,290 @@ def build_slide_2(prs: Presentation) -> None:
 
 
 def build_slide_3(prs: Presentation) -> None:
-    """Slide 3: Track at Milestones, Not Keystrokes (Noisy Chats -> 4 Clean Checkpoints)."""
+    """Slide 3: Track at Milestones, Not Keystrokes (Minimal 2-Zone Layout)."""
     slide, top = setup_visual_slide(
         prs,
         title="Track at Milestones, Not Keystrokes",
         slide_num=3,
     )
 
-    # --- BAND 1: MESSY DAY-TO-DAY ITERATION (SKIP) ---
-    b1_y = top + 0.12
-    b1_h = 1.56
+    # --- ZONE 1: QUIET 1-LINE "SKIP THE MESSY CHATS" STRIP ---
+    s1_y = top + 0.24
+    s1_h = 0.56
     add_rect(
-        slide, 0.65, b1_y, 12.03, b1_h,
-        fill=LIGHT_BG, border=BORDER, border_pt=1.1, rounded=True, radius=0.08, dash=MSO_LINE_DASH_STYLE.DASH,
+        slide, 1.35, s1_y, 10.63, s1_h,
+        fill=LIGHT_BG, border=SUBTLE_LINE, border_pt=0.9, rounded=True, radius=0.28,
     )
+    tb_skip = add_textbox(slide, 1.55, s1_y + 0.04, 10.23, s1_h - 0.08, valign=MSO_ANCHOR.MIDDLE)
+    p_skip = tb_skip.text_frame.paragraphs[0]
+    p_skip.alignment = PP_ALIGN.CENTER
+    r_lead = p_skip.add_run()
+    r_lead.text = "Skip the messy chats:   "
+    r_lead.font.name = FONT_HEAD
+    r_lead.font.size = Pt(12.4)
+    r_lead.font.bold = True
+    apply_color(r_lead.font.color, SLATE)
 
-    # Left label column inside Band 1
-    add_label_shape(
-        slide, 0.86, b1_y + 0.20, 1.98, 0.30,
-        text="DAY-TO-DAY CHATS", fill=LIGHT_SLATE, text_color=SLATE, border=BORDER_SLATE, border_pt=0.9,
-        font_size=8.8, rounded=True, radius=0.30,
-    )
+    r_ex = p_skip.add_run()
+    r_ex.text = "brainstorming   •   prompt tweaks   •   debugging"
+    r_ex.font.name = FONT_BODY
+    r_ex.font.size = Pt(12.2)
+    r_ex.font.italic = True
+    apply_color(r_ex.font.color, MUTED)
+
+    # --- ZONE 2: OPEN HORIZONTAL 1 -> 2 -> 3 -> 4 MILESTONE TIMELINE ---
     add_textbox(
-        slide, 0.86, b1_y + 0.58, 2.26, 0.34,
-        text="Messy iteration", font_name=FONT_HEAD, font_size=13.5, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE,
+        slide, 0.65, 2.40, 12.03, 0.28,
+        text="LOG ONLY THE MILESTONES AI TOUCHED",
+        font_name=FONT_HEAD, font_size=10.2, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_textbox(
-        slide, 0.86, b1_y + 0.94, 2.26, 0.34,
-        text="Skip — no log needed", font_size=10.5, italic=True, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
-    )
-    add_connector_arrow(slide, 3.24, b1_y + 0.18, 3.24, b1_y + b1_h - 0.18, color=BORDER, width_pt=1.0, end_arrow=False, dash=MSO_LINE_DASH_STYLE.DASH)
 
-    # Right noisy scattered chat pills (9 casual throwaway prompts across 2 staggered rows)
-    row_a = [
-        (3.46, 1.72, "brainstorm titles"),
-        (5.34, 1.54, "fix R syntax"),
-        (7.04, 1.88, "rephrase sentence"),
-        (9.08, 1.66, "explain concept"),
-        (10.90, 1.56, "try prompt v2"),
-    ]
-    row_b = [
-        (3.84, 1.74, "test edge case"),
-        (5.76, 1.88, "shorten abstract"),
-        (7.82, 1.76, "format citation"),
-        (9.76, 2.06, "quick sanity check"),
-    ]
-    for ry, items in [(b1_y + 0.24, row_a), (b1_y + 0.86, row_b)]:
-        for px, pw, plbl in items:
-            shp = add_rect(
-                slide, px, ry, pw, 0.44,
-                fill=WHITE, border=BORDER, border_pt=0.9, rounded=True, radius=0.45, dash=MSO_LINE_DASH_STYLE.DASH,
-            )
-            tf = shp.text_frame
-            tf.word_wrap = True
-            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-            zero_margins(tf, lr=0.06, tb=0.02)
-            p = tf.paragraphs[0]
-            p.alignment = PP_ALIGN.CENTER
-            r = p.add_run()
-            r.text = plbl
-            r.font.name = FONT_BODY
-            r.font.size = Pt(9.8)
-            r.font.italic = True
-            apply_color(r.font.color, MUTED)
-
-    # --- TRANSITION: 4 DOWNWARD GOLD ARROWS + CENTER MICRO-PILL ---
-    b2_y = b1_y + b1_h + 0.54
-    cw = 2.82
-    cgap = 0.25
+    cw = 2.70
+    cgap = 0.41
     card_xs = [0.65 + i * (cw + cgap) for i in range(4)]
-    for cx0 in card_xs:
-        cx_mid = cx0 + cw / 2
-        add_connector_arrow(
-            slide, cx_mid, b1_y + b1_h + 0.05, cx_mid, b2_y - 0.06,
-            color=GOLD_ARROW, width_pt=2.8, arrow_w="med", arrow_len="med",
-        )
+    icon_cy = 3.60
+    icon_r = 0.46
 
-    add_label_shape(
-        slide, 5.42, b1_y + b1_h + 0.11, 2.49, 0.30,
-        text="SAVE ONLY CHECKPOINTS", fill=LIGHT_GOLD, text_color=DARK_GOLD, border=GOLD, border_pt=0.9,
-        font_size=8.6, rounded=True, radius=0.35,
-    )
-
-    # --- BAND 2: 4 CLEAN SAVED MILESTONE CARDS (TOOL-AGNOSTIC) ---
-    b2_h = 2.18
     milestones = [
-        (GARNET, LIGHT_GARNET, "flag_white", "1. Scope & Plan", "Planned AI role", "Boundaries set"),
-        (SLATE, LIGHT_SLATE, "funnel_white", "2. Data & Sources", "Cleaned or transcribed", "Sample audited"),
-        (TEAL, LIGHT_TEAL, "barchart_white", "3. Analysis & Coding", "Final run or codebook", "Outputs verified"),
-        (DARK_GOLD, LIGHT_GOLD, "pen_doc_white", "4. Final Draft & Share", "Pre/post-AI + Methods", "Author reviewed"),
+        (GARNET, LIGHT_GARNET, "flag_white", "1. Scope & Plan", "AI role & limits"),
+        (SLATE, LIGHT_SLATE, "funnel_white", "2. Data & Sources", "Raw vs. AI-processed\n+ accuracy check"),
+        (TEAL, LIGHT_TEAL, "barchart_white", "3. Analysis & Coding", "Final code/codebook\n+ verification"),
+        (DARK_GOLD, LIGHT_GOLD, "pen_doc_white", "4. Final Draft & Share", "Pre/post-AI copy\n+ Methods note"),
     ]
 
-    for (col, halo, icon_name, mtitle, msub, mcheck), cx0 in zip(milestones, card_xs):
+    for idx, ((col, halo, icon_name, mtitle, msave), cx0) in enumerate(zip(milestones, card_xs)):
         cx_mid = cx0 + cw / 2
-        add_rect(slide, cx0, b2_y, cw, b2_h, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.06)
-        add_rect(slide, cx0 + 0.05, b2_y, cw - 0.10, 0.10, fill=col, border=None, rounded=False)
+        if idx < 3:
+            next_mid = card_xs[idx + 1] + cw / 2
+            add_connector_arrow(
+                slide, cx_mid + 0.72, icon_cy, next_mid - 0.72, icon_cy,
+                color=GOLD_ARROW, width_pt=2.8, arrow_w="med", arrow_len="med",
+            )
+
         add_circle_icon(
-            slide, cx_mid, b2_y + 0.56, 0.32, icon_name,
-            fill=col, border=WHITE, border_pt=2.0, icon_scale=1.10, halo_fill=halo,
+            slide, cx_mid, icon_cy, icon_r, icon_name,
+            fill=col, border=WHITE, border_pt=2.4, icon_scale=1.08, halo_fill=halo,
         )
         add_textbox(
-            slide, cx0 + 0.10, b2_y + 0.99, cw - 0.20, 0.30,
-            text=mtitle, font_name=FONT_HEAD, font_size=12.2, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+            slide, cx0, 4.32, cw, 0.38,
+            text=mtitle, font_name=FONT_HEAD, font_size=14.8, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
         )
+        add_rect(slide, cx_mid - 0.28, 4.78, 0.56, 0.04, fill=col, border=None)
         add_textbox(
-            slide, cx0 + 0.10, b2_y + 1.29, cw - 0.20, 0.26,
-            text=msub, font_size=10.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-        )
-        # Teal human verification pill
-        pill_x = cx0 + 0.22
-        pill_w = cw - 0.44
-        pill_y = b2_y + 1.66
-        pill_h = 0.36
-        add_rect(slide, pill_x, pill_y, pill_w, pill_h, fill=LIGHT_TEAL, border=TEAL, border_pt=0.9, rounded=True, radius=0.36)
-        add_circle_icon(slide, pill_x + 0.22, pill_y + pill_h / 2, 0.11, "check_white", fill=TEAL, icon_scale=1.08)
-        add_textbox(
-            slide, pill_x + 0.40, pill_y + 0.02, pill_w - 0.46, pill_h - 0.04,
-            text=mcheck, font_name=FONT_HEAD, font_size=9.6, bold=True, color=TEAL, align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.02,
+            slide, cx0 + 0.06, 4.92, cw - 0.12, 0.66,
+            text=msave, font_name=FONT_BODY, font_size=12.4, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP, line_spacing=1.22,
         )
 
-    # --- BAND 3: SIMPLE LITMUS TEST STRIP ---
-    b3_y = b2_y + b2_h + 0.20
+    # --- BOTTOM STRIP: SINGLE-LINE RULE OF THUMB ---
+    b3_y = 5.94
     b3_h = 0.66
-    add_rect(slide, 0.65, b3_y, 12.03, b3_h, fill=LIGHT_GOLD, border=GOLD, border_pt=1.2, rounded=True, radius=0.20)
+    add_rect(slide, 0.65, b3_y, 12.03, b3_h, fill=LIGHT_GOLD, border=GOLD, border_pt=1.2, rounded=True, radius=0.22)
     add_label_shape(
-        slide, 0.80, b3_y + 0.11, 2.22, 0.44,
-        text="Simple Litmus Test:", fill=GARNET, text_color=WHITE, font_size=10.8, rounded=True, radius=0.26,
+        slide, 0.82, b3_y + 0.11, 1.88, 0.44,
+        text="Rule of Thumb:", fill=GARNET, text_color=WHITE, font_size=11.0, rounded=True, radius=0.26,
     )
     add_textbox(
-        slide, 3.18, b3_y + 0.06, 9.32, b3_h - 0.12,
-        text="If it changed your data, analysis, or published wording — log a milestone. If not, move on.",
-        font_name=FONT_HEAD, font_size=12.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+        slide, 2.86, b3_y + 0.06, 9.64, b3_h - 0.12,
+        text="If AI shaped your methods, data, analysis, or published text — log it once.",
+        font_name=FONT_HEAD, font_size=12.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
     )
 
 
 def build_slide_4(prs: Presentation) -> None:
-    """Slide 4: Everyday Tracking Tools (No Code Required) — 4 Native Editable UI Mockups."""
+    """Slide 4: Everyday Tracking Tools (No Code Required) — 3 Clean, Low-Density Columns."""
     slide, top = setup_visual_slide(
         prs,
         title="Everyday Tracking Tools (No Code Required)",
         slide_num=4,
     )
 
-    w, h = 5.82, 2.40
-    gap_x, gap_y = 0.39, 0.24
-    x_left = 0.65
-    x_right = x_left + w + gap_x
-    y_top = top + 0.14
-    y_bot = y_top + h + gap_y
+    cw = 3.81
+    gap = 0.30
+    cy = top + 0.30
+    ch = 4.90
+    col_xs = [0.65 + i * (cw + gap) for i in range(3)]
+    pad = 0.20
+    iw = cw - 2 * pad  # 3.41 in inner content width
 
-    # --- Panel 1: Lightweight AI Use Log (Excel / Sheets) ---
-    btop = add_panel_with_header(
-        slide, x_left, y_top, w, h,
-        title="1. Lightweight AI Use Log  (Excel / Sheets)",
-        header_fill=GARNET, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
+    # =========================================================================
+    # COLUMN 1: LOG IT (Clean A-D Spreadsheet — 2 Real Rows + 1 Blank Row)
+    # =========================================================================
+    x1 = col_xs[0]
+    b1 = add_panel_with_header(
+        slide, x1, cy, cw, ch,
+        title="Log It", header_fill=GARNET, body_fill=WHITE, border=BORDER, header_h=0.52, title_size=14.5,
     )
-    cols = [("Date", 0.90), ("Tool", 1.24), ("Role", 2.12), ("Verified", 1.20)]
-    cx = x_left + 0.18
-    hy = btop + 0.12
-    for cname, cw in cols:
-        add_label_shape(
-            slide, cx, hy, cw - 0.06, 0.28,
-            text=cname, fill=LIGHT_GARNET, text_color=GARNET, border=BORDER, border_pt=0.7,
-            font_size=9.0, rounded=True, radius=0.14, pad_lr=0.02,
-        )
-        cx += cw
+    add_textbox(
+        slide, x1 + pad, b1 + 0.18, iw, 0.28,
+        text="Excel  •  Google Sheets",
+        font_name=FONT_HEAD, font_size=11.6, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE,
+    )
 
-    log_rows = [
-        ("Oct 12", "Claude", SLATE, "Drafted R plot"),
-        ("Oct 18", "Gemini", GARNET, "OCR Spanish letter"),
-        ("Oct 24", "GPT-5", TEAL, "Initial theme codes"),
+    gx = x1 + pad
+    gy = b1 + 0.66
+    col_defs = [("A", "Date", 0.56), ("B", "Tool", 0.68), ("C", "Role", 1.21), ("D", "Check", 0.96)]
+    ltr_h = 0.26
+    hdr_h = 0.38
+    row_h = 0.72
+
+    cx_cur = gx
+    for ltr, cname, cwid in col_defs:
+        add_label_shape(
+            slide, cx_cur, gy, cwid, ltr_h,
+            text=ltr, fill=LIGHT_BG, text_color=MUTED, border=BORDER, border_pt=0.7,
+            font_name=FONT_BODY, font_size=8.4, bold=True, rounded=False, pad_lr=0.01,
+        )
+        add_label_shape(
+            slide, cx_cur, gy + ltr_h, cwid, hdr_h,
+            text=cname, fill=LIGHT_GARNET, text_color=GARNET, border=BORDER, border_pt=0.7,
+            font_name=FONT_HEAD, font_size=9.5, bold=True, rounded=False, pad_lr=0.02,
+        )
+        cx_cur += cwid
+
+    sheet_rows = [
+        ("Oct 12", "Claude", "R scatter plot", "Ran tests"),
+        ("Oct 18", "Gemini", "OCR letters", "Audited 20%"),
+        ("Oct 24", "GPT-5", "Theme codes", "Human ICR"),
     ]
-    for r_i, (dt, tool, tcol, role) in enumerate(log_rows):
-        ry = hy + 0.34 + r_i * 0.36
-        bg = WHITE if r_i % 2 == 0 else LIGHT_BG
-        add_rect(slide, x_left + 0.18, ry, w - 0.36, 0.32, fill=bg, border=SUBTLE_LINE, border_pt=0.7, rounded=True, radius=0.10)
-        add_textbox(slide, x_left + 0.22, ry, 0.80, 0.32, text=dt, font_size=9.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        add_label_shape(slide, x_left + 1.14, ry + 0.05, 1.00, 0.22, text=tool, fill=tcol, text_color=WHITE, font_size=8.4, rounded=True, radius=0.35, pad_lr=0.02)
-        add_textbox(slide, x_left + 2.30, ry, 2.15, 0.32, text=role, font_size=9.2, color=INK, valign=MSO_ANCHOR.MIDDLE)
-        add_circle_icon(slide, x_left + 5.02, ry + 0.16, 0.10, "check_white", fill=TEAL, icon_scale=1.10)
+    for r_idx, row_vals in enumerate(sheet_rows):
+        ry = gy + ltr_h + hdr_h + r_idx * row_h
+        row_bg = WHITE if r_idx % 2 == 0 else LIGHT_BG
+        cx_cur = gx
+        for c_idx, ((_, _, cwid), val) in enumerate(zip(col_defs, row_vals)):
+            cell_color = MUTED if c_idx == 0 else (TEAL if c_idx == 3 else INK)
+            cell_bold = c_idx in (1, 3)
+            cell_align = PP_ALIGN.CENTER if c_idx in (0, 1) else PP_ALIGN.LEFT
+            add_label_shape(
+                slide, cx_cur, ry, cwid, row_h,
+                text=val, fill=row_bg, text_color=cell_color, border=BORDER, border_pt=0.7,
+                font_name=FONT_HEAD if cell_bold else FONT_BODY,
+                font_size=9.4 if c_idx == 0 else 9.6,
+                bold=cell_bold, align=cell_align, rounded=False, pad_lr=0.05,
+            )
+            cx_cur += cwid
 
     add_textbox(
-        slide, x_left + 0.20, y_top + h - 0.30, w - 0.40, 0.24,
-        text="Tip: Save PDF exports of key chats right beside the log",
-        font_size=9.0, italic=True, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
+        slide, x1 + pad, b1 + 3.68, iw, 0.36,
+        text="One row per milestone — nothing more.",
+        font_size=10.6, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # --- Panel 2: Word & Google Docs (Track Changes + Versions) ---
-    btop = add_panel_with_header(
-        slide, x_right, y_top, w, h,
-        title="2. Word & Google Docs  (Track Changes + Versions)",
-        header_fill=DARK_GOLD, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
+    # =========================================================================
+    # COLUMN 2: SAVE NAMED VERSIONS (Word / Google Docs — Zero Redundant Badges)
+    # =========================================================================
+    x2 = col_xs[1]
+    b2 = add_panel_with_header(
+        slide, x2, cy, cw, ch,
+        title="Save Named Versions", header_fill=DARK_GOLD, body_fill=WHITE, border=BORDER, header_h=0.52, title_size=14.5,
     )
-    add_rect(slide, x_right + 0.18, btop + 0.14, 3.40, 1.74, fill=LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.08)
-    add_textbox(slide, x_right + 0.30, btop + 0.22, 3.16, 0.24, text="Manuscript_Draft.docx", font_name=FONT_HEAD, font_size=9.5, bold=True, color=INK)
+    add_textbox(
+        slide, x2 + pad, b2 + 0.18, iw, 0.28,
+        text="Word  •  Google Docs",
+        font_name=FONT_HEAD, font_size=11.6, bold=True, color=DARK_GOLD, valign=MSO_ANCHOR.MIDDLE,
+    )
 
-    # Native rich-text paragraph with real red strikethrough + Teal underline
-    tb_doc = add_textbox(slide, x_right + 0.30, btop + 0.50, 3.16, 0.88, margin_lr=0.02, margin_tb=0.02)
+    named_files = [
+        ("Draft_v1_pre-AI.docx", SLATE),
+        ("Draft_v2_AI-edit.docx", DARK_GOLD),
+        ("Draft_v3_reviewed.docx", TEAL),
+    ]
+    for f_idx, (fname, fcol) in enumerate(named_files):
+        fy = b2 + 0.66 + f_idx * 0.62
+        fh = 0.50
+        add_rect(slide, x2 + pad, fy, iw, fh, fill=WHITE if f_idx != 1 else LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.12)
+        add_rect(slide, x2 + pad, fy + 0.08, 0.07, fh - 0.16, fill=fcol, border=None)
+        add_textbox(
+            slide, x2 + pad + 0.18, fy + 0.04, iw - 0.28, fh - 0.08,
+            text=fname, font_name=FONT_MONO, font_size=11.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+        )
+
+    # Clean, focused Track Changes card
+    doc_y = b2 + 2.66
+    doc_h = 1.44
+    add_rect(slide, x2 + pad, doc_y, iw, doc_h, fill=LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.10)
+    add_textbox(
+        slide, x2 + pad + 0.18, doc_y + 0.12, iw - 0.36, 0.28,
+        text="Track Changes + Comments", font_name=FONT_HEAD, font_size=10.8, bold=True, color=DARK_GOLD,
+    )
+    tb_doc = add_textbox(slide, x2 + pad + 0.18, doc_y + 0.48, iw - 0.36, 0.84, margin_lr=0.02, margin_tb=0.02)
     tf = tb_doc.text_frame
     p1 = tf.paragraphs[0]
-    p1.line_spacing = 1.25
+    p1.line_spacing = 1.28
     r1 = p1.add_run()
-    r1.text = "Participants reported that"
+    r1.text = "Participants reported "
     r1.font.name = FONT_BODY
-    r1.font.size = Pt(9.4)
+    r1.font.size = Pt(11.4)
     apply_color(r1.font.color, INK)
 
     p2 = tf.add_paragraph()
-    p2.line_spacing = 1.25
+    p2.line_spacing = 1.28
     r_del = p2.add_run()
-    r_del.text = "AI-suggested phrasing"
+    r_del.text = "AI phrasing"
     r_del.font.name = FONT_BODY
-    r_del.font.size = Pt(9.4)
+    r_del.font.size = Pt(11.4)
     apply_color(r_del.font.color, RED_INK)
     r_del.font._element.set("strike", "sngStrike")
 
     r_sp = p2.add_run()
     r_sp.text = "  "
-    r_sp.font.size = Pt(9.4)
+    r_sp.font.size = Pt(11.4)
 
     r_ins = p2.add_run()
-    r_ins.text = "verified wording"
+    r_ins.text = "verified wording."
     r_ins.font.name = FONT_HEAD
-    r_ins.font.size = Pt(9.4)
+    r_ins.font.size = Pt(11.4)
     r_ins.font.bold = True
     r_ins.font.underline = True
     apply_color(r_ins.font.color, TEAL)
 
-    p3 = tf.add_paragraph()
-    p3.line_spacing = 1.25
-    r3 = p3.add_run()
-    r3.text = "reflected community needs."
-    r3.font.name = FONT_BODY
-    r3.font.size = Pt(9.4)
-    apply_color(r3.font.color, INK)
-
-    # Version history pills
-    for vi, (vlbl, vbg, vfg) in enumerate([("v1_raw", WHITE, MUTED), ("v2_pre-AI", LIGHT_GOLD, DARK_GOLD), ("v3_reviewed ✓", LIGHT_TEAL, TEAL)]):
-        add_label_shape(
-            slide, x_right + 0.28 + vi * 1.08, btop + 1.50, 1.00, 0.26,
-            text=vlbl, fill=vbg, text_color=vfg, border=BORDER, border_pt=0.8,
-            font_size=8.0, rounded=True, radius=0.22, pad_lr=0.02,
-        )
-
-    # Author comment sticky + Gold connector
-    add_connector_arrow(slide, x_right + 3.44, btop + 0.86, x_right + 3.74, btop + 0.86, color=GOLD, width_pt=1.6, arrow_w="sm", arrow_len="sm")
-    add_rect(slide, x_right + 3.76, btop + 0.36, 1.88, 1.18, fill=LIGHT_GOLD, border=GOLD, border_pt=1.1, rounded=True, radius=0.10)
-    add_textbox(slide, x_right + 3.88, btop + 0.44, 1.66, 0.24, text="Author Comment", font_name=FONT_HEAD, font_size=9.0, bold=True, color=DARK_GOLD)
-    add_textbox(slide, x_right + 3.88, btop + 0.72, 1.66, 0.74, text="Edited AI copyedit\nback to original\nparticipant term.", font_size=8.8, color=INK, line_spacing=1.16)
-
-    # --- Panel 3: Preregistration & Archival Repos ---
-    btop = add_panel_with_header(
-        slide, x_left, y_bot, w, h,
-        title="3. Preregistration & Archival Repos",
-        header_fill=TEAL, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
+    # =========================================================================
+    # COLUMN 3: PLAN, STORE & ARCHIVE (3 Crisp Lifecycle Cards)
+    # =========================================================================
+    x3 = col_xs[2]
+    b3 = add_panel_with_header(
+        slide, x3, cy, cw, ch,
+        title="Plan, Store & Archive", header_fill=TEAL, body_fill=WHITE, border=BORDER, header_h=0.52, title_size=14.5,
     )
-    repos = [
-        ("OSF Registries", "Timestamped AI preregistration", "LOCKED", GARNET, LIGHT_GARNET),
-        ("FSU OneDrive / SharePoint", "Active files + version history", "ACTIVE", SLATE, LIGHT_SLATE),
-        ("Zenodo / FSU DigiNole", "Frozen archive & citable DOI", "v1 → v2 • DOI", TEAL, LIGHT_TEAL),
-    ]
-    for idx, (fname, fdesc, badge, bcol, bbg) in enumerate(repos):
-        iy = btop + 0.14 + idx * 0.52
-        add_rect(slide, x_left + 0.18, iy, w - 0.36, 0.44, fill=LIGHT_BG if idx % 2 else WHITE, border=BORDER, border_pt=0.8, rounded=True, radius=0.14)
-        add_circle(slide, x_left + 0.42, iy + 0.22, 0.10, fill=bcol, border=None)
-        add_textbox(slide, x_left + 0.62, iy + 0.03, 3.35, 0.20, text=fname, font_name=FONT_HEAD, font_size=9.6, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(slide, x_left + 0.62, iy + 0.22, 3.35, 0.19, text=fdesc, font_size=8.4, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
-        add_label_shape(
-            slide, x_left + 4.12, iy + 0.09, 1.38, 0.26,
-            text=badge, fill=bbg, text_color=bcol, border=bcol, border_pt=0.9,
-            font_size=8.2, rounded=True, radius=0.28, pad_lr=0.02,
-        )
-
     add_textbox(
-        slide, x_left + 0.20, y_bot + h - 0.30, w - 0.40, 0.24,
-        text="Note: OSF Projects sunset Nov 2026 — use Registries + Zenodo / DigiNole",
-        font_name=FONT_HEAD, font_size=8.5, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE,
+        slide, x3 + pad, b3 + 0.18, iw, 0.28,
+        text="OSF  •  OneDrive  •  Zenodo / DigiNole",
+        font_name=FONT_HEAD, font_size=11.0, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # --- Panel 4: Lab Notebooks & Qualitative Audit Trails ---
-    btop = add_panel_with_header(
-        slide, x_right, y_bot, w, h,
-        title="4. Lab Notebooks & Qualitative Audit Trails",
-        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.5,
-    )
-    add_rect(slide, x_right + 0.18, btop + 0.14, 2.76, 1.74, fill=LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.08)
-    add_textbox(slide, x_right + 0.30, btop + 0.22, 2.50, 0.24, text="Transcript / Bench Note", font_name=FONT_HEAD, font_size=9.2, bold=True, color=SLATE)
-    for li, lw_val in enumerate([2.36, 2.12, 2.42, 1.88, 2.22]):
-        ly = btop + 0.58 + li * 0.24
-        if li in (1, 2):
-            add_rect(slide, x_right + 0.28, ly - 0.06, lw_val, 0.15, fill=HIGHLIGHT_YELLOW, border=None)
-        add_rect(slide, x_right + 0.32, ly, lw_val - 0.10, 0.035, fill=INK if li in (1, 2) else MUTED, border=None, rounded=True, radius=0.5)
-
-    # Analytic Memo sticky card
-    add_rect(slide, x_right + 3.12, btop + 0.22, 2.52, 1.58, fill=LIGHT_SLATE, border=SLATE, border_pt=1.1, rounded=True, radius=0.10)
-    add_textbox(slide, x_right + 3.26, btop + 0.30, 2.26, 0.26, text="Analytic Memo", font_name=FONT_HEAD, font_size=9.8, bold=True, color=SLATE)
-    add_textbox(slide, x_right + 3.26, btop + 0.62, 2.26, 0.24, text="AI code:  'Social isolation'", font_size=9.0, color=MUTED)
-    add_textbox(slide, x_right + 3.26, btop + 0.90, 2.26, 0.26, text="Human:  'Transport barrier'", font_name=FONT_HEAD, font_size=9.0, bold=True, color=GARNET)
-    add_label_shape(
-        slide, x_right + 3.26, btop + 1.32, 2.24, 0.34,
-        text="Decision rationale saved ✓",
-        fill=WHITE, text_color=TEAL, border=TEAL, border_pt=0.9,
-        font_size=8.8, rounded=True, radius=0.22, pad_lr=0.04,
-    )
+    stages = [
+        ("OSF Registries", "Timestamped AI plan", "PLAN", GARNET, LIGHT_GARNET),
+        ("FSU OneDrive", "Auto version history", "ACTIVE", SLATE, LIGHT_SLATE),
+        ("Zenodo / DigiNole", "Frozen citable outputs", "DOI", TEAL, LIGHT_TEAL),
+    ]
+    ah = 0.96
+    agap = 0.28
+    for idx, (aname, adesc, abadge, acol, abg) in enumerate(stages):
+        ay = b3 + 0.66 + idx * (ah + agap)
+        add_rect(slide, x3 + pad, ay, iw, ah, fill=WHITE if idx != 1 else LIGHT_BG, border=BORDER, border_pt=0.9, rounded=True, radius=0.10)
+        add_rect(slide, x3 + pad, ay + 0.12, 0.07, ah - 0.24, fill=acol, border=None)
+        add_textbox(
+            slide, x3 + pad + 0.18, ay + 0.12, 2.24, 0.32,
+            text=aname, font_name=FONT_HEAD, font_size=11.6, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+        )
+        add_label_shape(
+            slide, x3 + pad + 2.48, ay + 0.14, 0.80, 0.28,
+            text=abadge, fill=abg, text_color=acol, border=acol, border_pt=0.8,
+            font_size=8.8, rounded=True, radius=0.28, pad_lr=0.02,
+        )
+        add_textbox(
+            slide, x3 + pad + 0.18, ay + 0.50, iw - 0.30, 0.34,
+            text=adesc, font_size=10.8, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
+        )
+        if idx < 2:
+            mid_x = x3 + cw / 2
+            add_connector_arrow(
+                slide, mid_x, ay + ah + 0.04, mid_x, ay + ah + agap - 0.04,
+                color=GOLD_ARROW, width_pt=2.0, arrow_w="sm", arrow_len="sm",
+            )
 
 
 def build_slide_5(prs: Presentation) -> None:
-    """Slide 5: Agentic AI & Git (100% Native Editable)."""
+    """Slide 5: Agentic AI & Git (Clean, Legible Native Editable Layout)."""
     slide, top = setup_visual_slide(
         prs,
         title="When AI Edits Your Files Directly: Enter Git",
@@ -1055,114 +1032,114 @@ def build_slide_5(prs: Presentation) -> None:
     ltop = add_panel_with_header(
         slide, lx, panel_y, lw, panel_h,
         title="Why Manual Logs Break with Agentic AI",
-        header_fill=GARNET, body_fill=LIGHT_BG, border=BORDER, header_h=0.48, title_size=11.5,
+        header_fill=GARNET, body_fill=LIGHT_BG, border=BORDER, header_h=0.50, title_size=12.4,
     )
 
     # Top card: Chat AI
     c1y, c1h = ltop + 0.16, 1.42
     add_rect(slide, lx + 0.20, c1y, lw - 0.40, c1h, fill=WHITE, border=BORDER, border_pt=1.0, rounded=True, radius=0.09)
-    add_textbox(slide, lx + 0.36, c1y + 0.10, 1.80, 0.28, text="Chat AI", font_name=FONT_HEAD, font_size=10.8, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
-    add_label_shape(slide, lx + 3.16, c1y + 0.10, 1.62, 0.28, text="Manual log works ✓", fill=LIGHT_TEAL, text_color=TEAL, font_size=8.6, rounded=True, radius=0.28)
+    add_textbox(slide, lx + 0.36, c1y + 0.10, 1.80, 0.30, text="Chat AI", font_name=FONT_HEAD, font_size=11.6, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
+    add_label_shape(slide, lx + 3.16, c1y + 0.10, 1.62, 0.30, text="Manual log works", fill=LIGHT_TEAL, text_color=TEAL, font_size=9.6, rounded=True, radius=0.28)
 
-    chat_cy = c1y + 0.88
-    add_label_shape(slide, lx + 0.48, chat_cy - 0.27, 1.12, 0.54, text="Chat", fill=LIGHT_SLATE, text_color=SLATE, border=SLATE, border_pt=1.2, font_size=10.2, rounded=True, radius=0.20)
-    add_connector_arrow(slide, lx + 1.68, chat_cy, lx + 3.26, chat_cy, color=SLATE, width_pt=2.2, arrow_w="med", arrow_len="med")
-    add_textbox(slide, lx + 1.82, chat_cy - 0.28, 1.30, 0.24, text="copy-paste", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER)
-    add_icon(slide, "doc_page_slate", lx + 3.40, chat_cy - 0.28, width=0.56, height=0.56)
-    add_textbox(slide, lx + 4.02, chat_cy - 0.16, 0.80, 0.32, text="1 Doc", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
+    chat_cy = c1y + 0.90
+    add_label_shape(slide, lx + 0.48, chat_cy - 0.27, 1.12, 0.54, text="Chat", fill=LIGHT_SLATE, text_color=SLATE, border=SLATE, border_pt=1.2, font_size=10.8, rounded=True, radius=0.20)
+    add_connector_arrow(slide, lx + 1.68, chat_cy, lx + 3.24, chat_cy, color=SLATE, width_pt=2.2, arrow_w="med", arrow_len="med")
+    add_textbox(slide, lx + 1.80, chat_cy - 0.30, 1.32, 0.26, text="copy-paste", font_size=9.8, color=MUTED, align=PP_ALIGN.CENTER)
+    add_icon(slide, "doc_page_slate", lx + 3.38, chat_cy - 0.28, width=0.56, height=0.56)
+    add_textbox(slide, lx + 4.00, chat_cy - 0.16, 0.84, 0.32, text="1 Doc", font_name=FONT_HEAD, font_size=10.8, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
 
-    # Bottom card: Agentic AI (1 -> 5 files)
-    c2y = c1y + c1h + 0.18
-    c2h = panel_y + panel_h - c2y - 0.18
+    # Bottom card: Agentic AI (1 -> 4 clean files)
+    c2y = c1y + c1h + 0.16
+    c2h = panel_y + panel_h - c2y - 0.16
     add_rect(slide, lx + 0.20, c2y, lw - 0.40, c2h, fill=LIGHT_GARNET, border=GARNET, border_pt=1.3, rounded=True, radius=0.07)
-    add_textbox(slide, lx + 0.36, c2y + 0.10, 4.40, 0.28, text="Agentic AI  (Claude Code, Replit, Cursor)", font_name=FONT_HEAD, font_size=10.4, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, lx + 0.36, c2y + 0.10, 4.40, 0.30, text="Agentic AI  (Claude Code, Codex)", font_name=FONT_HEAD, font_size=11.4, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE)
 
-    hub_cx, hub_cy = lx + 1.08, c2y + 1.18
-    add_circle(slide, hub_cx, hub_cy, 0.44, fill=GARNET, border=WHITE, border_pt=2.2)
-    add_textbox(slide, hub_cx - 0.38, hub_cy - 0.30, 0.76, 0.60, text="AI\nAgent", font_name=FONT_HEAD, font_size=10.0, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    hub_cx, hub_cy = lx + 1.10, c2y + 1.24
+    add_circle(slide, hub_cx, hub_cy, 0.46, fill=GARNET, border=WHITE, border_pt=2.2)
+    add_textbox(slide, hub_cx - 0.40, hub_cy - 0.30, 0.80, 0.60, text="AI\nAgent", font_name=FONT_HEAD, font_size=10.8, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    files = ["clean.py", "model.R", "fig1.png", "data.csv", "notes.md"]
+    files = ["clean.py", "model.R", "data.csv", "notes.md"]
     for fi, fn in enumerate(files):
-        fy = c2y + 0.56 + fi * 0.36
-        add_connector_arrow(slide, hub_cx + 0.46, hub_cy, lx + 3.04, fy, color=GARNET, width_pt=1.6, arrow_w="sm", arrow_len="sm")
+        fy = c2y + 0.66 + fi * 0.44
+        add_connector_arrow(slide, hub_cx + 0.48, hub_cy, lx + 3.00, fy, color=GARNET, width_pt=1.7, arrow_w="sm", arrow_len="sm")
         add_label_shape(
-            slide, lx + 3.10, fy - 0.14, 1.66, 0.28,
+            slide, lx + 3.06, fy - 0.17, 1.70, 0.34,
             text=fn, fill=WHITE, text_color=INK, border=GARNET, border_pt=0.9,
-            font_size=9.0, rounded=True, radius=0.22,
+            font_name=FONT_MONO, font_size=10.2, rounded=True, radius=0.22,
         )
 
     add_label_shape(
-        slide, lx + 0.36, c2y + c2h - 0.40, 2.16, 0.28,
-        text="Manual logs fall behind !", fill=SOFT_RED, text_color=RED_INK, border=BORDER_RED, border_pt=0.9,
-        font_size=8.6, rounded=True, radius=0.28,
+        slide, lx + 0.36, c2y + c2h - 0.44, 2.22, 0.32,
+        text="Manual logs fall behind", fill=SOFT_RED, text_color=RED_INK, border=BORDER_RED, border_pt=0.9,
+        font_size=9.6, rounded=True, radius=0.28,
     )
 
-    # === RIGHT PANEL: Git Branch Rail + Red/Green Diff ===
+    # === RIGHT PANEL: Git Branch Rail + Clean Diff ===
     rx, rw = 6.06, 6.62
     rtop = add_panel_with_header(
         slide, rx, panel_y, rw, panel_h,
         title='Git: "Track Changes" for an Entire Project Folder',
-        header_fill=SLATE, body_fill=LIGHT_SLATE, border=BORDER, header_h=0.48, title_size=11.5,
+        header_fill=SLATE, body_fill=LIGHT_SLATE, border=BORDER, header_h=0.50, title_size=12.4,
     )
 
     # Top card: Snapshots & Sandboxes
     b1y, b1h = rtop + 0.16, 1.72
     add_rect(slide, rx + 0.20, b1y, rw - 0.40, b1h, fill=WHITE, border=BORDER, border_pt=1.0, rounded=True, radius=0.08)
-    add_textbox(slide, rx + 0.36, b1y + 0.08, 5.80, 0.26, text="Snapshots (Commits)  &  Sandboxes (Branches)", font_name=FONT_HEAD, font_size=10.2, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, rx + 0.36, b1y + 0.08, 5.80, 0.28, text="Snapshots & Sandboxes", font_name=FONT_HEAD, font_size=11.0, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
 
-    ym = b1y + 0.72
-    yb = b1y + 1.28
+    ym = b1y + 0.84
+    yb = b1y + 1.32
     # Main branch rail
     add_connector_arrow(slide, rx + 0.68, ym, rx + 5.92, ym, color=SLATE, width_pt=3.0, end_arrow=False)
     # Sandbox branch diverge -> flat -> merge
     add_connector_arrow(slide, rx + 1.56, ym + 0.06, rx + 2.60, yb, color=DARK_GOLD, width_pt=2.4, arrow_w="sm", arrow_len="sm")
     add_connector_arrow(slide, rx + 2.62, yb, rx + 4.46, yb, color=DARK_GOLD, width_pt=2.4, end_arrow=False)
-    add_connector_arrow(slide, rx + 4.48, yb, rx + 5.34, ym + 0.12, color=TEAL, width_pt=2.4, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, rx + 4.48, yb, rx + 5.32, ym + 0.12, color=TEAL, width_pt=2.4, arrow_w="sm", arrow_len="sm")
 
-    # Nodes & Labels
+    # Nodes & Labels (generous vertical clearance below title; no green checkmark)
     add_circle(slide, rx + 1.40, ym, 0.16, fill=SLATE, border=WHITE, border_pt=2.0)
-    add_textbox(slide, rx + 0.75, ym - 0.40, 1.30, 0.24, text="1. Pre-AI", font_name=FONT_HEAD, font_size=9.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER)
+    add_textbox(slide, rx + 0.72, ym - 0.42, 1.36, 0.24, text="1. Pre-AI", font_name=FONT_HEAD, font_size=10.0, bold=True, color=SLATE, align=PP_ALIGN.CENTER)
 
     add_circle(slide, rx + 3.54, yb, 0.16, fill=DARK_GOLD, border=WHITE, border_pt=2.0)
-    add_textbox(slide, rx + 2.34, yb + 0.16, 2.40, 0.24, text="2. Agent Sandbox Edit", font_name=FONT_HEAD, font_size=9.2, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER)
+    add_textbox(slide, rx + 2.34, yb + 0.14, 2.40, 0.24, text="2. Sandbox Edit", font_name=FONT_HEAD, font_size=10.0, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER)
 
-    add_circle_icon(slide, rx + 5.46, ym, 0.18, "check_white", fill=TEAL, border=WHITE, border_pt=1.5, icon_scale=1.05)
-    add_textbox(slide, rx + 4.86, ym - 0.40, 1.20, 0.24, text="3. Verified", font_name=FONT_HEAD, font_size=9.2, bold=True, color=TEAL, align=PP_ALIGN.CENTER)
+    add_circle(slide, rx + 5.44, ym, 0.16, fill=TEAL, border=WHITE, border_pt=2.0)
+    add_textbox(slide, rx + 4.56, ym - 0.42, 1.76, 0.24, text="3. Review & Merge", font_name=FONT_HEAD, font_size=10.0, bold=True, color=TEAL, align=PP_ALIGN.CENTER)
 
-    # Middle card: Red/Green Diff Window
-    dy, dh = b1y + b1h + 0.16, 1.56
+    # Middle card: Red/Green Diff Window (matching clean.py from Left Panel)
+    dy, dh = b1y + b1h + 0.14, 1.60
     dtop = add_panel_with_header(
         slide, rx + 0.20, dy, rw - 0.40, dh,
-        title="Redlines (Diff)  —  clean_data.py",
-        header_fill=DARK_CODE_HDR, body_fill=WHITE, border=BORDER, header_h=0.36, title_size=9.8,
+        title="Diff  —  clean.py",
+        header_fill=DARK_CODE_HDR, body_fill=WHITE, border=BORDER, header_h=0.38, title_size=10.6,
     )
     add_label_shape(
-        slide, rx + 0.30, dtop + 0.10, rw - 0.60, 0.34,
-        text='-  df = df[df["score"] > 0]              # original',
-        fill=SOFT_RED, text_color=RED_INK, font_name=FONT_MONO, font_size=9.0, bold=False, align=PP_ALIGN.LEFT, pad_lr=0.12,
+        slide, rx + 0.30, dtop + 0.10, rw - 0.60, 0.38,
+        text='-  df = df[df["score"] > 0]',
+        fill=SOFT_RED, text_color=RED_INK, font_name=FONT_MONO, font_size=10.4, bold=False, align=PP_ALIGN.LEFT, pad_lr=0.14,
     )
     add_label_shape(
-        slide, rx + 0.30, dtop + 0.50, rw - 0.60, 0.34,
-        text='+  df = df[df["score"].between(1, 5)]    # AI edit ✓',
-        fill=SOFT_GREEN, text_color=GREEN_INK, font_name=FONT_MONO, font_size=9.0, bold=False, align=PP_ALIGN.LEFT, pad_lr=0.12,
+        slide, rx + 0.30, dtop + 0.54, rw - 0.60, 0.38,
+        text='+  df = df[df["score"].between(1, 5)]',
+        fill=SOFT_GREEN, text_color=GREEN_INK, font_name=FONT_MONO, font_size=10.4, bold=False, align=PP_ALIGN.LEFT, pad_lr=0.14,
     )
     add_textbox(
-        slide, rx + 0.34, dtop + 0.90, rw - 0.68, 0.24,
-        text="Every line changed across every file — reviewed before accepting",
-        font_size=8.6, italic=True, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
+        slide, rx + 0.34, dtop + 0.96, rw - 0.68, 0.24,
+        text="Review every changed line across every file before accepting",
+        font_size=9.6, italic=True, color=MUTED, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # Bottom accessibility pill
+    # Bottom reassuring privacy + accessibility bar
     add_label_shape(
-        slide, rx + 0.20, dy + dh + 0.16, rw - 0.40, 0.44,
-        text="No command line needed:   GitHub Desktop   •   VS Code   •   GitHub → Zenodo (DOI)",
+        slide, rx + 0.20, dy + dh + 0.14, rw - 0.40, 0.44,
+        text="Local & private  —  no command line needed (GitHub Desktop, VS Code)",
         fill=LIGHT_TEAL, text_color=TEAL, border=TEAL, border_pt=1.0,
-        font_size=9.6, rounded=True, radius=0.28,
+        font_size=10.0, rounded=True, radius=0.28,
     )
 
     add_citation_bar(
         slide,
-        "Literature tie-in: Bridgeford et al. (2026), PLOS Computational Biology — recommends Git commits as safety nets to review & revert AI coding edits.",
+        "Bridgeford et al. (2026), PLOS Comp Biol — use Git commits as safety nets to review & revert AI edits.",
     )
 
 
@@ -1171,83 +1148,100 @@ def build_slide_5(prs: Presentation) -> None:
 # ---------------------------------------------------------------------------
 
 def build_slide_6(prs: Presentation) -> None:
-    """Slide 6: Literature Spotlight — STEM (100% Native Editable)."""
+    """Slide 6: Literature Spotlight — STEM (Gougherty & Clipp 2024, npj Biodiversity)."""
     slide, top = setup_visual_slide(
         prs,
-        title="STEM: Auditable AI Code & Prompt Repositories",
+        title="STEM: Auditing Ecological Data Extraction",
         slide_num=6,
         kicker="LITERATURE SPOTLIGHT  •  STEM",
     )
 
-    py = top + 0.18
-    ph = 4.46
+    py = top + 0.14
+    ph = 4.62
 
-    # LEFT: SharptonLab / PromptLab GitHub Repo UI
-    lx, lw = 0.65, 5.76
-    btop = add_panel_with_header(
+    # === LEFT PANEL: 4-Step Documented Extraction Workflow ===
+    lx, lw = 0.65, 5.36
+    ltop = add_panel_with_header(
         slide, lx, py, lw, ph,
-        title="SharptonLab / PromptLab  (GitHub)",
-        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.40, title_size=10.8,
-    )
-    add_label_shape(
-        slide, lx + 0.24, btop + 0.14, 1.38, 0.28,
-        text="branch: main", fill=LIGHT_SLATE, text_color=SLATE, border=BORDER, border_pt=0.8,
-        font_size=8.8, rounded=True, radius=0.22,
-    )
-    add_label_shape(
-        slide, lx + lw - 2.18, btop + 0.14, 1.94, 0.28,
-        text="24 prompts • 6 models", fill=LIGHT_TEAL, text_color=TEAL, border=TEAL, border_pt=0.8,
-        font_size=8.8, rounded=True, radius=0.22,
+        title="Documented Extraction Workflow",
+        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.48, title_size=12.2,
     )
 
-    tree = [
-        ("code/  &  statistics/", "Failure-annotated task prompts", SLATE),
-        ("documentation/", "AI disclosure & log templates", GARNET),
-        ("tests/SUMMARY.md", "144-cell 6-model audit (94.4% pass)", TEAL),
-        ("resubmission-evidence", "3-reviewer Git branch + Zenodo DOI", DARK_GOLD),
+    steps_left = [
+        ("1. 100 Plant Disease Reports", "Extract 7 fields (species, year, location, %)", GARNET),
+        ("2. Scripted R API Pipeline", "text-bison-001  •  temp = 0  •  verbatim prompt", SLATE),
+        ("3. Blind Human Audit", "5 min (LLM) vs. 268 min (human)  —  >50× faster", TEAL),
+        ("4. Open Archive & Refusals", "R script + data on Figshare  •  13 refusals logged", DARK_GOLD),
     ]
-    for i, (path_txt, desc, col) in enumerate(tree):
-        ty = btop + 0.58 + i * 0.84
-        add_rect(slide, lx + 0.24, ty, lw - 0.48, 0.68, fill=LIGHT_BG if i % 2 else WHITE, border=BORDER, border_pt=0.9, rounded=True, radius=0.14)
-        add_rect(slide, lx + 0.24, ty + 0.04, 0.09, 0.60, fill=col, border=None)
-        add_textbox(slide, lx + 0.46, ty + 0.07, lw - 0.80, 0.28, text=path_txt, font_name=FONT_MONO, font_size=10.2, bold=True, color=col, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(slide, lx + 0.46, ty + 0.36, lw - 0.80, 0.24, text=desc, font_size=9.4, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
+    for i, (stitle, sdesc, scol) in enumerate(steps_left):
+        sy = ltop + 0.16 + i * 0.98
+        sh = 0.84
+        add_rect(slide, lx + 0.20, sy, lw - 0.40, sh, fill=LIGHT_BG if i % 2 else WHITE, border=BORDER, border_pt=0.9, rounded=True, radius=0.12)
+        add_rect(slide, lx + 0.20, sy + 0.10, 0.08, sh - 0.20, fill=scol, border=None)
+        add_textbox(
+            slide, lx + 0.40, sy + 0.10, lw - 0.72, 0.30,
+            text=stitle, font_name=FONT_HEAD, font_size=11.4, bold=True, color=scol, valign=MSO_ANCHOR.MIDDLE,
+        )
+        add_textbox(
+            slide, lx + 0.40, sy + 0.44, lw - 0.72, 0.30,
+            text=sdesc, font_size=10.0, color=INK, valign=MSO_ANCHOR.MIDDLE,
+        )
 
-    # CENTER ARROW
-    cy_mid = py + ph / 2
-    add_textbox(slide, 6.46, cy_mid - 0.56, 0.90, 0.44, text="Audit &\nVerify", font_name=FONT_HEAD, font_size=9.8, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM)
-    add_connector_arrow(slide, 6.54, cy_mid + 0.02, 7.28, cy_mid + 0.02, color=GOLD_ARROW, width_pt=3.4, arrow_w="med", arrow_len="med")
-
-    # RIGHT: Scientific Validation Panel
-    rx, rw = 7.42, 5.26
+    # === RIGHT PANEL: Field-by-Field Accuracy vs. Human Reviewer ===
+    rx, rw = 6.26, 6.42
     rtop = add_panel_with_header(
         slide, rx, py, rw, ph,
-        title="What Makes STEM AI Auditable",
-        header_fill=TEAL, body_fill=WHITE, border=BORDER, header_h=0.52, title_size=11.8,
+        title="Field-by-Field Accuracy vs. Human Reviewer",
+        header_fill=GARNET, body_fill=WHITE, border=BORDER, header_h=0.48, title_size=12.2,
     )
 
-    checks = [
-        ("Tested Prompt & Log Library", "Sharpton et al. (2026) — PromptLab + Zenodo", GARNET),
-        ("Git Commits as Safety Nets", "Bridgeford et al. (2026) — Revert bad AI edits", SLATE),
-        ("Human-Authored Test Verification", "Catch silent logic bugs & 'paper tests'", TEAL),
+    metrics = [
+        ("Country", 100.0, TEAL),
+        ("Pathogen", 98.1, TEAL),
+        ("Host", 91.7, TEAL),
+        ("Year", 72.1, DARK_GOLD),
+        ("Coordinates", 34.0, ORANGE_FLAG),
+        ("Incidence (%)", 23.8, RED_INK),
     ]
-    for i, (ct, cs, cc) in enumerate(checks):
-        cy_row = rtop + 0.22 + i * 0.96
-        add_rect(slide, rx + 0.22, cy_row, rw - 0.44, 0.80, fill=LIGHT_BG, border=BORDER, border_pt=0.8, rounded=True, radius=0.14)
-        add_circle_icon(slide, rx + 0.58, cy_row + 0.40, 0.20, "check_white", fill=cc, icon_scale=1.05)
-        add_textbox(slide, rx + 0.90, cy_row + 0.11, rw - 1.24, 0.28, text=ct, font_name=FONT_HEAD, font_size=11.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(slide, rx + 0.90, cy_row + 0.42, rw - 1.24, 0.26, text=cs, font_size=9.4, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
+    bar_x = rx + 1.66
+    max_bar_w = 3.68
+    bar_h = 0.28
+    for i, (mlbl, pct, mcol) in enumerate(metrics):
+        by = rtop + 0.22 + i * 0.47
+        add_textbox(
+            slide, rx + 0.18, by - 0.02, 1.38, bar_h + 0.04,
+            text=mlbl, font_name=FONT_HEAD, font_size=10.6, bold=True, color=INK, align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE,
+        )
+        # Background 100% scale track
+        add_rect(slide, bar_x, by, max_bar_w, bar_h, fill=LIGHT_BG, border=SUBTLE_LINE, border_pt=0.6, rounded=True, radius=0.30)
+        # Filled accuracy bar
+        fill_w = max(0.24, max_bar_w * (pct / 100.0))
+        add_rect(slide, bar_x, by, fill_w, bar_h, fill=mcol, border=None, rounded=True, radius=0.30)
+        # Percentage value label
+        pct_str = "100%" if pct == 100.0 else f"{pct:.1f}%"
+        add_textbox(
+            slide, bar_x + max_bar_w + 0.12, by - 0.02, 0.78, bar_h + 0.04,
+            text=pct_str, font_name=FONT_HEAD, font_size=10.8, bold=True, color=mcol, align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.MIDDLE,
+        )
 
-    # Validation Suite PASS bar
-    vy = py + ph - 0.72
-    add_rect(slide, rx + 0.22, vy, rw - 0.44, 0.52, fill=LIGHT_TEAL, border=TEAL, border_pt=1.0, rounded=True, radius=0.18)
-    add_textbox(slide, rx + 0.36, vy, 1.44, 0.52, text="6-Model Panel:", font_name=FONT_HEAD, font_size=9.5, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
-    add_rect(slide, rx + 1.84, vy + 0.14, 2.22, 0.24, fill=TEAL, border=None, rounded=True, radius=0.35)
-    add_textbox(slide, rx + 4.14, vy, 0.86, 0.52, text="94.4% ✓", font_name=FONT_HEAD, font_size=9.6, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
+    # Bottom Key-Finding Callout inside Right Panel
+    cy_box = rtop + 3.12
+    ch_box = 0.88
+    add_rect(slide, rx + 0.22, cy_box, rw - 0.44, ch_box, fill=LIGHT_GARNET, border=BORDER_GARNET, border_pt=1.0, rounded=True, radius=0.10)
+    add_rect(slide, rx + 0.22, cy_box + 0.10, 0.07, ch_box - 0.20, fill=GARNET, border=None)
+    add_textbox(
+        slide, rx + 0.40, cy_box + 0.08, rw - 0.74, 0.26,
+        text="Why field-level audits matter:", font_name=FONT_HEAD, font_size=10.6, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, rx + 0.40, cy_box + 0.34, rw - 0.74, 0.48,
+        text='Assigned "100%" incidence to 53 NA reports & misconverted coordinates — errors hidden by high name accuracy.',
+        font_size=9.9, color=INK, valign=MSO_ANCHOR.TOP, line_spacing=1.16,
+    )
 
     add_citation_bar(
         slide,
-        "Sharpton, Davis II & Alexiev (2026), PLOS Comp Biol (DOI: 10.1371/journal.pcbi.1014776; github.com/SharptonLab/PromptLab)  •  Bridgeford et al. (2026), PLOS Comp Biol (DOI: 10.1371/journal.pcbi.1014428)",
+        "Gougherty & Clipp (2024), npj Biodiversity 3:13 (DOI: 10.1038/s44185-024-00043-9; Data & R Script: 10.6084/m9.figshare.24646302)",
     )
 
 
@@ -1516,7 +1510,7 @@ def build_slide_9(prs: Presentation) -> None:
 
     add_textbox(
         slide, 1.00, by + 0.28, 7.35, 1.25,
-        text="“You can’t responsibly disclose or defend\nyour outputs if you didn’t track your process.”",
+        text="You can’t responsibly disclose or defend\nyour outputs if you didn’t track your process.",
         font_name=FONT_HEAD, font_size=21, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18,
     )
     add_textbox(
