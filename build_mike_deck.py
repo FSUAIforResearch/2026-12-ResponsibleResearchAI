@@ -544,8 +544,14 @@ def add_citation_bar(slide, text: str) -> None:
 # Slide Builders — Slides 1 to 5 (100% Native Editable PPTX + High-Res PNG Icons)
 # ---------------------------------------------------------------------------
 
-def build_slide_1(prs: Presentation) -> None:
-    """Slide 1: Visual Section Hero."""
+def build_section_cover_slide(
+    prs: Presentation,
+    part_num: int,
+    title: str,
+    office: str,
+    slide_num: int,
+) -> None:
+    """Reusable dark-Garnet FSU SECTION_HEADER cover slide for Parts 1–3."""
     slide = prs.slides.add_slide(prs.slide_layouts[4])  # SECTION_HEADER
     for ph in slide.placeholders:
         idx = ph.placeholder_format.idx
@@ -559,7 +565,7 @@ def build_slide_1(prs: Presentation) -> None:
                     r.font.size = Pt(11)
                     apply_color(r.font.color, SOFT_CREAM)
         elif idx == 12:
-            ph.text = "1"
+            ph.text = str(slide_num)
             for p in ph.text_frame.paragraphs:
                 p.alignment = PP_ALIGN.RIGHT
                 for r in p.runs:
@@ -569,36 +575,39 @@ def build_slide_1(prs: Presentation) -> None:
 
     add_label_shape(
         slide, 0.80, 1.35, 4.70, 0.40,
-        text="RESPONSIBLE USE OF AI IN RESEARCH  •  PART 2 OF 3",
+        text=f"RESPONSIBLE USE OF AI IN RESEARCH  •  PART {part_num} OF 3",
         fill=DARK_GARNET, text_color=GOLD, font_size=11, border=GOLD, border_pt=1.0, rounded=True, radius=0.22,
     )
     add_textbox(
         slide, 0.80, 2.00, 11.40, 1.75,
-        text="Process of Research &\nAI-Integrated Methods",
+        text=title,
         font_name=FONT_HEAD, font_size=44, bold=True, color=WHITE, line_spacing=1.08,
     )
     add_rect(slide, 0.80, 3.92, 2.40, 0.06, fill=GOLD, border=None)
     add_textbox(
-        slide, 0.80, 4.24, 5.50, 0.40,
-        text="Mike  •  10-Minute Overview",
+        slide, 0.80, 4.24, 7.50, 0.40,
+        text=f"{office}  •  10-Minute Overview",
         font_name=FONT_HEAD, font_size=16, bold=True, color=GOLD,
     )
 
     pill_y = 5.48
-    pills = [
-        (0.80, 3.25, "1. Inputs (Bobby)", DARK_GARNET, SOFT_CREAM, False),
-        (4.50, 3.95, "2. Process & Methods (Mike)", GOLD, DARK_GARNET, True),
-        (8.90, 3.55, "3. Outputs (Mary)", DARK_GARNET, SOFT_CREAM, False),
+    pill_specs = [
+        (1, 0.80, 2.85, "1. Inputs (ITS)"),
+        (2, 4.11, 5.05, "2. Process & Methods (AI for Research)"),
+        (3, 9.62, 2.83, "3. Outputs (RISE)"),
     ]
-    for px, pw, label, fc, tc, active in pills:
+    for p_idx, px, pw, label in pill_specs:
+        active = p_idx == part_num
         add_label_shape(
             slide, px, pill_y, pw, 0.58,
-            text=label, fill=fc, text_color=tc,
-            font_size=13.5, font_name=FONT_HEAD if active else FONT_BODY, bold=active,
+            text=label,
+            fill=GOLD if active else DARK_GARNET,
+            text_color=DARK_GARNET if active else SOFT_CREAM,
+            font_size=13.2, font_name=FONT_HEAD if active else FONT_BODY, bold=active,
             border=GOLD if active else PILL_MUTED_BORDER, border_pt=1.5 if active else 1.0,
             rounded=True, radius=0.18,
         )
-    for ax in (4.12, 8.51):
+    for ax in (3.72, 9.23):
         arr = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(ax), Inches(pill_y + 0.17), Inches(0.32), Inches(0.24))
         arr.fill.solid()
         apply_color(arr.fill.fore_color, GOLD)
@@ -606,12 +615,104 @@ def build_slide_1(prs: Presentation) -> None:
         disable_shadow(arr)
 
 
-def build_slide_2(prs: Presentation) -> None:
-    """Slide 2: Document AI Like Any Research Instrument (100% Native Editable)."""
+def build_cover_its(prs: Presentation, slide_num: int = 1) -> None:
+    """Part 1 of 3 Section Cover — ITS."""
+    build_section_cover_slide(
+        prs,
+        part_num=1,
+        title="Inputs of Research &\nData Security",
+        office="ITS",
+        slide_num=slide_num,
+    )
+
+
+def build_cover_ai_for_research(prs: Presentation, slide_num: int = 2) -> None:
+    """Part 2 of 3 Section Cover — AI for Research."""
+    build_section_cover_slide(
+        prs,
+        part_num=2,
+        title="Process of Research &\nAI-Integrated Methods",
+        office="AI for Research",
+        slide_num=slide_num,
+    )
+
+
+def build_cover_rise(prs: Presentation, slide_num: int = 11) -> None:
+    """Part 3 of 3 Section Cover — RISE."""
+    build_section_cover_slide(
+        prs,
+        part_num=3,
+        title="Outputs of Research &\nResearch Misconduct",
+        office="RISE",
+        slide_num=slide_num,
+    )
+
+
+def build_cover_case_studies(prs: Presentation, slide_num: int = 12) -> None:
+    """Afternoon Session Section Cover — Case Study Discussions."""
+    slide = prs.slides.add_slide(prs.slide_layouts[4])  # SECTION_HEADER
+    for ph in slide.placeholders:
+        idx = ph.placeholder_format.idx
+        if idx in (0, 1):
+            ph.text = ""
+        elif idx == 10:
+            ph.text = "Dec 7, 2026"
+            for p in ph.text_frame.paragraphs:
+                for r in p.runs:
+                    r.font.name = FONT_BODY
+                    r.font.size = Pt(11)
+                    apply_color(r.font.color, SOFT_CREAM)
+        elif idx == 12:
+            ph.text = str(slide_num)
+            for p in ph.text_frame.paragraphs:
+                p.alignment = PP_ALIGN.RIGHT
+                for r in p.runs:
+                    r.font.name = FONT_BODY
+                    r.font.size = Pt(11)
+                    apply_color(r.font.color, SOFT_CREAM)
+
+    add_label_shape(
+        slide, 0.80, 1.35, 5.10, 0.40,
+        text="RESPONSIBLE USE OF AI IN RESEARCH  •  AFTERNOON SESSION",
+        fill=DARK_GARNET, text_color=GOLD, font_size=11, border=GOLD, border_pt=1.0, rounded=True, radius=0.22,
+    )
+    add_textbox(
+        slide, 0.80, 2.00, 11.40, 1.75,
+        text="Case Study\nDiscussions",
+        font_name=FONT_HEAD, font_size=44, bold=True, color=WHITE, line_spacing=1.08,
+    )
+    add_rect(slide, 0.80, 3.92, 2.40, 0.06, fill=GOLD, border=None)
+    add_textbox(
+        slide, 0.80, 4.24, 9.20, 0.40,
+        text="Think – Pair – Share  •  ITS, AI for Research & RISE",
+        font_name=FONT_HEAD, font_size=16, bold=True, color=GOLD,
+    )
+
+    pill_y = 5.48
+    case_pills = [
+        "Case 1: Job Outcomes Simulator",
+        "Case 2: Mental Health Chatbot",
+        "Case 3: Elderly Mobility Study",
+    ]
+    pw = 3.70
+    pgap = 0.275
+    for idx, label in enumerate(case_pills):
+        px = 0.80 + idx * (pw + pgap)
+        add_label_shape(
+            slide, px, pill_y, pw, 0.58,
+            text=label,
+            fill=GOLD, text_color=DARK_GARNET,
+            font_size=13.2, font_name=FONT_HEAD, bold=True,
+            border=GOLD, border_pt=1.5, rounded=True, radius=0.18,
+        )
+
+
+def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
+    """Slide 3: Document AI Like Any Research Instrument (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="Document AI Like Any Research Instrument",
-        slide_num=2,
+        slide_num=slide_num,
     )
 
     panel_top = top + 0.14
@@ -733,12 +834,12 @@ def build_slide_2(prs: Presentation) -> None:
         )
 
 
-def build_slide_3(prs: Presentation) -> None:
-    """Slide 3: Track at Milestones, Not Keystrokes (Minimal 2-Zone Layout)."""
+def build_slide_3(prs: Presentation, slide_num: int = 4) -> None:
+    """Slide 4: Track at Milestones, Not Keystrokes (Minimal 2-Zone Layout)."""
     slide, top = setup_visual_slide(
         prs,
         title="Track at Milestones, Not Keystrokes",
-        slide_num=3,
+        slide_num=slide_num,
     )
 
     # --- ZONE 1: QUIET 1-LINE "SKIP THE MESSY CHATS" STRIP ---
@@ -823,12 +924,12 @@ def build_slide_3(prs: Presentation) -> None:
     )
 
 
-def build_slide_4(prs: Presentation) -> None:
-    """Slide 4: Everyday Tracking Tools (No Code Required) — 3 Clean, Low-Density Columns."""
+def build_slide_4(prs: Presentation, slide_num: int = 5) -> None:
+    """Slide 5: Everyday Tracking Tools (No Code Required) — 3 Clean, Low-Density Columns."""
     slide, top = setup_visual_slide(
         prs,
         title="Everyday Tracking Tools (No Code Required)",
-        slide_num=4,
+        slide_num=slide_num,
     )
 
     cw = 3.81
@@ -1016,12 +1117,12 @@ def build_slide_4(prs: Presentation) -> None:
             )
 
 
-def build_slide_5(prs: Presentation) -> None:
-    """Slide 5: Agentic AI & Git (Clean, Legible Native Editable Layout)."""
+def build_slide_5(prs: Presentation, slide_num: int = 6) -> None:
+    """Slide 6: Agentic AI & Git (Clean, Legible Native Editable Layout)."""
     slide, top = setup_visual_slide(
         prs,
         title="When AI Edits Your Files Directly: Enter Git",
-        slide_num=5,
+        slide_num=slide_num,
     )
 
     panel_y = top + 0.14
@@ -1147,12 +1248,12 @@ def build_slide_5(prs: Presentation) -> None:
 # Slide Builders — Slides 6 to 10 (100% Native Editable PPTX + High-Res PNG Icons)
 # ---------------------------------------------------------------------------
 
-def build_slide_6(prs: Presentation) -> None:
-    """Slide 6: Literature Spotlight — STEM (Gougherty & Clipp 2024, Slide 8-style visual layout)."""
+def build_slide_6(prs: Presentation, slide_num: int = 7) -> None:
+    """Slide 7: Literature Spotlight — STEM (Gougherty & Clipp 2024, Slide 8-style visual layout)."""
     slide, top = setup_visual_slide(
         prs,
         title="STEM: Auditing Ecological Data Extraction",
-        slide_num=6,
+        slide_num=slide_num,
     )
 
     py, ph = top + 0.18, 4.46
@@ -1296,12 +1397,12 @@ def build_slide_6(prs: Presentation) -> None:
     )
 
 
-def build_slide_7(prs: Presentation) -> None:
-    """Slide 7: Literature Spotlight — Humanities (Humphries et al. 2025, matching Slides 6 & 8)."""
+def build_slide_7(prs: Presentation, slide_num: int = 8) -> None:
+    """Slide 8: Literature Spotlight — Humanities (Humphries et al. 2025, matching Slides 6 & 8)."""
     slide, top = setup_visual_slide(
         prs,
         title="Humanities: Transparent Archival Transcription",
-        slide_num=7,
+        slide_num=slide_num,
     )
 
     py, ph = top + 0.18, 4.46
@@ -1439,12 +1540,12 @@ def build_slide_7(prs: Presentation) -> None:
     )
 
 
-def build_slide_8(prs: Presentation) -> None:
-    """Slide 8: Literature Spotlight — Social Sciences (Than et al. 2025, real data matching Slides 6 & 7)."""
+def build_slide_8(prs: Presentation, slide_num: int = 9) -> None:
+    """Slide 9: Literature Spotlight — Social Sciences (Than et al. 2025, real data matching Slides 6 & 7)."""
     slide, top = setup_visual_slide(
         prs,
         title="Social Sciences: Human–LLM Qualitative Coding",
-        slide_num=8,
+        slide_num=slide_num,
     )
 
     py, ph = top + 0.18, 4.46
@@ -1591,12 +1692,12 @@ def build_slide_8(prs: Presentation) -> None:
     )
 
 
-def build_slide_9(prs: Presentation) -> None:
-    """Slide 9: Four Visual Habits + Handoff to Mary (100% Native Editable)."""
+def build_slide_9(prs: Presentation, slide_num: int = 10) -> None:
+    """Slide 10: Four Visual Habits + Repo Trail & Quick Q&A (100% Native Editable)."""
     slide, top = setup_visual_slide(
         prs,
         title="Four Habits to Start Tomorrow",
-        slide_num=9,
+        slide_num=slide_num,
     )
 
     habits = [
@@ -1766,11 +1867,11 @@ def build_case_study_slide(
     )
 
 
-def build_slide_10(prs: Presentation) -> None:
-    """Slide 10: Case Study 1 — Job Outcomes Dashboard & Simulator."""
+def build_slide_10(prs: Presentation, slide_num: int = 12) -> None:
+    """Slide 12: Case Study 1 — Job Outcomes Dashboard & Simulator."""
     build_case_study_slide(
         prs,
-        slide_num=10,
+        slide_num=slide_num,
         title="Case Study 1: Job Outcomes Dashboard & Simulator",
         accent=SLATE,
         scenario=(
@@ -1808,11 +1909,11 @@ def build_slide_10(prs: Presentation) -> None:
     )
 
 
-def build_slide_11(prs: Presentation) -> None:
-    """Slide 11: Case Study 2 — Youth Mental Health Triage Chatbot."""
+def build_slide_11(prs: Presentation, slide_num: int = 13) -> None:
+    """Slide 13: Case Study 2 — Youth Mental Health Triage Chatbot."""
     build_case_study_slide(
         prs,
-        slide_num=11,
+        slide_num=slide_num,
         title="Case Study 2: Youth Mental Health Triage Chatbot",
         accent=GARNET,
         scenario=(
@@ -1850,11 +1951,11 @@ def build_slide_11(prs: Presentation) -> None:
     )
 
 
-def build_slide_12(prs: Presentation) -> None:
-    """Slide 12: Case Study 3 — Elderly Quality-of-Life & Mobility Study."""
+def build_slide_12(prs: Presentation, slide_num: int = 14) -> None:
+    """Slide 14: Case Study 3 — Elderly Quality-of-Life & Mobility Study."""
     build_case_study_slide(
         prs,
-        slide_num=12,
+        slide_num=slide_num,
         title="Case Study 3: Elderly Quality-of-Life & Mobility Study",
         accent=TEAL,
         scenario=(
@@ -1896,18 +1997,28 @@ def main() -> None:
     prs = Presentation(str(TEMPLATE_PPTX))
     clear_existing_slides(prs)
 
-    build_slide_1(prs)
-    build_slide_2(prs)
-    build_slide_3(prs)
-    build_slide_4(prs)
-    build_slide_5(prs)
-    build_slide_6(prs)
-    build_slide_7(prs)
-    build_slide_8(prs)
-    build_slide_9(prs)
-    build_slide_10(prs)
-    build_slide_11(prs)
-    build_slide_12(prs)
+    # Part 1 Cover: ITS
+    build_cover_its(prs, slide_num=1)
+
+    # Part 2 Cover + Slides: AI for Research
+    build_cover_ai_for_research(prs, slide_num=2)
+    build_slide_2(prs, slide_num=3)
+    build_slide_3(prs, slide_num=4)
+    build_slide_4(prs, slide_num=5)
+    build_slide_5(prs, slide_num=6)
+    build_slide_6(prs, slide_num=7)
+    build_slide_7(prs, slide_num=8)
+    build_slide_8(prs, slide_num=9)
+    build_slide_9(prs, slide_num=10)
+
+    # Part 3 Cover: RISE
+    build_cover_rise(prs, slide_num=11)
+
+    # Afternoon Think-Pair-Share Cover + Case Studies (Slides 12-15)
+    build_cover_case_studies(prs, slide_num=12)
+    build_slide_10(prs, slide_num=13)
+    build_slide_11(prs, slide_num=14)
+    build_slide_12(prs, slide_num=15)
 
     prs.save(str(OUTPUT_PPTX))
     print(f"Successfully built fully editable {OUTPUT_PPTX} with {len(prs.slides)} slides (pure PNG icons, Google Slides compatible).")
