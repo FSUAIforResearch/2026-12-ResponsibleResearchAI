@@ -1148,7 +1148,7 @@ def build_slide_5(prs: Presentation) -> None:
 # ---------------------------------------------------------------------------
 
 def build_slide_6(prs: Presentation) -> None:
-    """Slide 6: Literature Spotlight — STEM (Gougherty & Clipp 2024, npj Biodiversity)."""
+    """Slide 6: Literature Spotlight — STEM (Gougherty & Clipp 2024, Slide 8-style visual layout)."""
     slide, top = setup_visual_slide(
         prs,
         title="STEM: Auditing Ecological Data Extraction",
@@ -1156,92 +1156,144 @@ def build_slide_6(prs: Presentation) -> None:
         kicker="LITERATURE SPOTLIGHT  •  STEM",
     )
 
-    py = top + 0.14
-    ph = 4.62
+    py, ph = top + 0.18, 4.46
 
-    # === LEFT PANEL: 4-Step Documented Extraction Workflow ===
-    lx, lw = 0.65, 5.36
+    # === LEFT PANEL: Visual Branching Workflow (100 Reports -> Human vs LLM -> Field Audit) ===
+    lx, lw = 0.65, 5.86
     ltop = add_panel_with_header(
         slide, lx, py, lw, ph,
-        title="Documented Extraction Workflow",
-        header_fill=SLATE, body_fill=WHITE, border=BORDER, header_h=0.48, title_size=12.2,
+        title="Ecological Data Extraction Workflow",
+        header_fill=SLATE, body_fill=LIGHT_BG, border=BORDER, header_h=0.52, title_size=12.0,
     )
 
-    steps_left = [
-        ("1. 100 Plant Disease Reports", "Extract 7 fields (species, year, location, %)", GARNET),
-        ("2. Scripted R API Pipeline", "text-bison-001  •  temp = 0  •  verbatim prompt", SLATE),
-        ("3. Blind Human Audit", "5 min (LLM) vs. 268 min (human)  —  >50× faster", TEAL),
-        ("4. Open Archive & Refusals", "R script + data on Figshare  •  13 refusals logged", DARK_GOLD),
-    ]
-    for i, (stitle, sdesc, scol) in enumerate(steps_left):
-        sy = ltop + 0.16 + i * 0.98
-        sh = 0.84
-        add_rect(slide, lx + 0.20, sy, lw - 0.40, sh, fill=LIGHT_BG if i % 2 else WHITE, border=BORDER, border_pt=0.9, rounded=True, radius=0.12)
-        add_rect(slide, lx + 0.20, sy + 0.10, 0.08, sh - 0.20, fill=scol, border=None)
-        add_textbox(
-            slide, lx + 0.40, sy + 0.10, lw - 0.72, 0.30,
-            text=stitle, font_name=FONT_HEAD, font_size=11.4, bold=True, color=scol, valign=MSO_ANCHOR.MIDDLE,
-        )
-        add_textbox(
-            slide, lx + 0.40, sy + 0.44, lw - 0.72, 0.30,
-            text=sdesc, font_size=10.0, color=INK, valign=MSO_ANCHOR.MIDDLE,
-        )
-
-    # === RIGHT PANEL: Field-by-Field Accuracy vs. Human Reviewer ===
-    rx, rw = 6.26, 6.42
-    rtop = add_panel_with_header(
-        slide, rx, py, rw, ph,
-        title="Field-by-Field Accuracy vs. Human Reviewer",
-        header_fill=GARNET, body_fill=WHITE, border=BORDER, header_h=0.48, title_size=12.2,
-    )
-
-    metrics = [
-        ("Country", 100.0, TEAL),
-        ("Pathogen", 98.1, TEAL),
-        ("Host", 91.7, TEAL),
-        ("Year", 72.1, DARK_GOLD),
-        ("Coordinates", 34.0, ORANGE_FLAG),
-        ("Incidence (%)", 23.8, RED_INK),
-    ]
-    bar_x = rx + 1.66
-    max_bar_w = 3.68
-    bar_h = 0.28
-    for i, (mlbl, pct, mcol) in enumerate(metrics):
-        by = rtop + 0.22 + i * 0.47
-        add_textbox(
-            slide, rx + 0.18, by - 0.02, 1.38, bar_h + 0.04,
-            text=mlbl, font_name=FONT_HEAD, font_size=10.6, bold=True, color=INK, align=PP_ALIGN.RIGHT, valign=MSO_ANCHOR.MIDDLE,
-        )
-        # Background 100% scale track
-        add_rect(slide, bar_x, by, max_bar_w, bar_h, fill=LIGHT_BG, border=SUBTLE_LINE, border_pt=0.6, rounded=True, radius=0.30)
-        # Filled accuracy bar
-        fill_w = max(0.24, max_bar_w * (pct / 100.0))
-        add_rect(slide, bar_x, by, fill_w, bar_h, fill=mcol, border=None, rounded=True, radius=0.30)
-        # Percentage value label
-        pct_str = "100%" if pct == 100.0 else f"{pct:.1f}%"
-        add_textbox(
-            slide, bar_x + max_bar_w + 0.12, by - 0.02, 0.78, bar_h + 0.04,
-            text=pct_str, font_name=FONT_HEAD, font_size=10.8, bold=True, color=mcol, align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.MIDDLE,
-        )
-
-    # Bottom Key-Finding Callout inside Right Panel
-    cy_box = rtop + 3.12
-    ch_box = 0.88
-    add_rect(slide, rx + 0.22, cy_box, rw - 0.44, ch_box, fill=LIGHT_GARNET, border=BORDER_GARNET, border_pt=1.0, rounded=True, radius=0.10)
-    add_rect(slide, rx + 0.22, cy_box + 0.10, 0.07, ch_box - 0.20, fill=GARNET, border=None)
+    # Input: 100 Disease Reports
+    add_rect(slide, lx + 0.22, ltop + 1.12, 1.42, 1.44, fill=WHITE, border=SLATE, border_pt=1.2, rounded=True, radius=0.10)
+    add_icon(slide, "doc_page_slate", lx + 0.64, ltop + 1.28, width=0.58, height=0.58)
     add_textbox(
-        slide, rx + 0.40, cy_box + 0.08, rw - 0.74, 0.26,
-        text="Why field-level audits matter:", font_name=FONT_HEAD, font_size=10.6, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE,
+        slide, lx + 0.28, ltop + 1.94, 1.30, 0.50,
+        text="100 Disease\nReports", font_name=FONT_HEAD, font_size=10.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Split arrows
+    add_connector_arrow(slide, lx + 1.68, ltop + 1.64, lx + 2.18, ltop + 0.96, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 1.68, ltop + 2.04, lx + 2.18, ltop + 2.74, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+
+    # Top lane: Human Reviewer (4.5 hrs)
+    add_rect(slide, lx + 2.22, ltop + 0.40, 2.12, 1.08, fill=LIGHT_GARNET, border=GARNET, border_pt=1.2, rounded=True, radius=0.12)
+    add_textbox(
+        slide, lx + 2.28, ltop + 0.50, 2.00, 0.28,
+        text="Human Reviewer", font_name=FONT_HEAD, font_size=10.8, bold=True, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_textbox(
-        slide, rx + 0.40, cy_box + 0.34, rw - 0.74, 0.48,
-        text='Assigned "100%" incidence to 53 NA reports & misconverted coordinates — errors hidden by high name accuracy.',
-        font_size=9.9, color=INK, valign=MSO_ANCHOR.TOP, line_spacing=1.16,
+        slide, lx + 2.28, ltop + 0.80, 2.00, 0.28,
+        text="4.5 hours", font_name=FONT_HEAD, font_size=10.4, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
+    add_textbox(
+        slide, lx + 2.28, ltop + 1.08, 2.00, 0.26,
+        text="Ground-truth baseline", font_size=9.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Bottom lane: Scripted LLM (5 min, >50x faster)
+    add_rect(slide, lx + 2.22, ltop + 2.18, 2.12, 1.14, fill=LIGHT_SLATE, border=SLATE, border_pt=1.2, rounded=True, radius=0.12)
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.28, 2.00, 0.28,
+        text="Scripted R API", font_name=FONT_HEAD, font_size=10.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.58, 2.00, 0.28,
+        text="5 min  (>50× faster)", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.88, 2.00, 0.30,
+        text="Published prompt • temp = 0", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Converge arrows to Field Audit
+    add_connector_arrow(slide, lx + 4.38, ltop + 0.96, lx + 4.74, ltop + 1.62, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 4.38, ltop + 2.74, lx + 4.74, ltop + 2.08, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+
+    # Right Field Audit badge
+    add_rect(slide, lx + 4.78, ltop + 1.14, 0.94, 1.44, fill=GARNET, border=None, rounded=True, radius=0.16)
+    add_textbox(
+        slide, lx + 4.82, ltop + 1.32, 0.86, 1.08,
+        text="Field\nAudit", font_name=FONT_HEAD, font_size=11.4, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Bottom caption inside Left Panel
+    add_textbox(
+        slide, lx + 0.24, py + ph - 0.36, lw - 0.48, 0.26,
+        text="Independent human review tests accuracy on every extracted field",
+        font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # === RIGHT PANEL: 3 Headline Accuracy Bars + Open Figshare Archive ===
+    rx, rw = 6.80, 5.88
+    add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
+    add_textbox(
+        slide, rx + 0.24, py + 0.16, rw - 0.48, 0.32,
+        text="Accuracy vs. Human Reviewer (3 Key Fields)",
+        font_name=FONT_HEAD, font_size=11.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Clean 3-bar vertical chart with 90% reference line
+    base_y = py + 2.48
+    max_h = 1.62
+    thresh_y = base_y - 0.90 * max_h
+    add_connector_arrow(slide, rx + 0.44, base_y, rx + rw - 0.30, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
+    add_connector_arrow(slide, rx + 0.44, thresh_y, rx + rw - 0.30, thresh_y, color=DARK_GOLD, width_pt=1.2, end_arrow=False, dash=MSO_LINE_DASH_STYLE.DASH)
+    add_textbox(
+        slide, rx + rw - 1.38, thresh_y - 0.24, 1.12, 0.22,
+        text="90% target", font_name=FONT_HEAD, font_size=8.6, bold=True, color=DARK_GOLD, align=PP_ALIGN.RIGHT,
+    )
+
+    bars = [
+        ("Pathogen\nName", 0.981, "98.1%", TEAL, None),
+        ("Map\nCoordinates", 0.340, "34.0%", ORANGE_FLAG, "Math errors"),
+        ("Infection\nRate (%)", 0.238, "23.8%", RED_INK, '53 false "100%"'),
+    ]
+    bar_xs = [rx + 1.18, rx + 2.94, rx + 4.70]
+    bw = 0.88
+    for (blbl, val, vtxt, bcol, flag_txt), bx in zip(bars, bar_xs):
+        bh = val * max_h
+        add_rect(slide, bx - bw / 2, base_y - bh, bw, bh, fill=bcol, border=None, rounded=True, radius=0.08)
+        # Percentage directly above bar
+        pct_y = base_y - bh - (0.52 if flag_txt else 0.34)
+        add_textbox(
+            slide, bx - 0.68, pct_y, 1.36, 0.30,
+            text=vtxt, font_name=FONT_HEAD, font_size=13.4, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+        )
+        if flag_txt:
+            add_textbox(
+                slide, bx - 0.78, base_y - bh - 0.26, 1.56, 0.24,
+                text=flag_txt, font_name=FONT_HEAD, font_size=8.6, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+            )
+        add_textbox(
+            slide, bx - 0.76, base_y + 0.08, 1.52, 0.44,
+            text=blbl, font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP,
+        )
+
+    # Bottom Open Figshare Archive Box (mirrors Slide 8 OSF Replication Package)
+    opy = py + ph - 1.16
+    add_rect(slide, rx + 0.22, opy, rw - 0.44, 0.96, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
+    add_textbox(
+        slide, rx + 0.38, opy + 0.10, rw - 0.76, 0.26,
+        text="Open Figshare Archive:  10.6084/m9.figshare.24646302",
+        font_name=FONT_HEAD, font_size=10.0, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE,
+    )
+    pkg_pills = ["Published Prompt", "R API Script", "100 Reports"]
+    pw = 1.62
+    pgap = 0.14
+    px0 = rx + 0.38
+    for pi, ptxt in enumerate(pkg_pills):
+        add_label_shape(
+            slide, px0 + pi * (pw + pgap), opy + 0.46, pw, 0.36,
+            text=ptxt, fill=WHITE, text_color=TEAL, border=TEAL, border_pt=0.9,
+            font_size=9.4, rounded=True, radius=0.22,
+        )
 
     add_citation_bar(
         slide,
-        "Gougherty & Clipp (2024), npj Biodiversity 3:13 (DOI: 10.1038/s44185-024-00043-9; Data & R Script: 10.6084/m9.figshare.24646302)",
+        "Gougherty & Clipp (2024), npj Biodiversity 3:13 (DOI: 10.1038/s44185-024-00043-9)",
     )
 
 
