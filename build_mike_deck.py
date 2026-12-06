@@ -1298,7 +1298,7 @@ def build_slide_6(prs: Presentation) -> None:
 
 
 def build_slide_7(prs: Presentation) -> None:
-    """Slide 7: Literature Spotlight — Humanities (100% Native Editable)."""
+    """Slide 7: Literature Spotlight — Humanities (Humphries et al. 2025, matching Slides 6 & 8)."""
     slide, top = setup_visual_slide(
         prs,
         title="Humanities: Transparent Archival Transcription",
@@ -1306,98 +1306,138 @@ def build_slide_7(prs: Presentation) -> None:
         kicker="LITERATURE SPOTLIGHT  •  HUMANITIES",
     )
 
-    # TOP SECTION: 4-Stage Visual Archival Transcription Workflow
-    wf_y, wf_h = top + 0.16, 3.00
-    add_rect(slide, 0.65, wf_y, 12.03, wf_h, fill=LIGHT_BG, border=BORDER, border_pt=1.1, rounded=True, radius=0.05)
-    add_textbox(
-        slide, 0.90, wf_y + 0.12, 11.40, 0.32,
-        text="Archival Transcription Workflow  —  Humphries et al. (2025), Historical Methods",
-        font_name=FONT_HEAD, font_size=11.5, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE,
+    py, ph = top + 0.18, 4.46
+
+    # === LEFT PANEL: Visual Branching Workflow (50 Archival Pages -> Human vs LLM -> Scholar Audit) ===
+    lx, lw = 0.65, 5.86
+    ltop = add_panel_with_header(
+        slide, lx, py, lw, ph,
+        title="Archival Transcription Workflow",
+        header_fill=GARNET, body_fill=LIGHT_BG, border=BORDER, header_h=0.52, title_size=12.0,
     )
 
-    box_w = 2.50
-    gap = 0.50
-    bx_list = [0.91 + i * (box_w + gap) for i in range(4)]
-    by, bh = wf_y + 0.56, 2.22
+    # Input: 50 Archival Pages
+    add_rect(slide, lx + 0.22, ltop + 1.12, 1.42, 1.44, fill=WHITE, border=GOLD, border_pt=1.3, rounded=True, radius=0.10)
+    add_icon(slide, "manuscript_waves_gold", lx + 0.44, ltop + 1.28, width=0.98, height=0.72)
+    add_textbox(
+        slide, lx + 0.26, ltop + 2.02, 1.34, 0.44,
+        text="50 Archival\nPages", font_name=FONT_HEAD, font_size=10.2, bold=True, color=DARK_GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
 
-    # Gold arrows between stages
-    for i in range(3):
-        add_connector_arrow(
-            slide, bx_list[i] + box_w + 0.08, by + bh / 2, bx_list[i + 1] - 0.08, by + bh / 2,
-            color=GOLD_ARROW, width_pt=3.0, arrow_w="med", arrow_len="med",
+    # Split arrows
+    add_connector_arrow(slide, lx + 1.68, ltop + 1.64, lx + 2.18, ltop + 0.96, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 1.68, ltop + 2.04, lx + 2.18, ltop + 2.74, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+
+    # Top lane: Human Proofed Key (Private uncontaminated set)
+    add_rect(slide, lx + 2.22, ltop + 0.40, 2.12, 1.08, fill=LIGHT_GARNET, border=GARNET, border_pt=1.2, rounded=True, radius=0.12)
+    add_textbox(
+        slide, lx + 2.28, ltop + 0.50, 2.00, 0.28,
+        text="Human Proofed Key", font_name=FONT_HEAD, font_size=10.6, bold=True, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 0.80, 2.00, 0.28,
+        text="18th–19th c. corpus", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 1.08, 2.00, 0.26,
+        text="Private uncontaminated set", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Bottom lane: HTR + LLM APIs
+    add_rect(slide, lx + 2.22, ltop + 2.18, 2.12, 1.14, fill=LIGHT_SLATE, border=SLATE, border_pt=1.2, rounded=True, radius=0.12)
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.28, 2.00, 0.28,
+        text="HTR + LLM APIs", font_name=FONT_HEAD, font_size=10.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.58, 2.00, 0.28,
+        text="50× faster  •  10 runs", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.88, 2.00, 0.30,
+        text="Published prompt • temp = 0", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Converge arrows to Scholar Audit
+    add_connector_arrow(slide, lx + 4.38, ltop + 0.96, lx + 4.74, ltop + 1.62, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 4.38, ltop + 2.74, lx + 4.74, ltop + 2.08, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+
+    # Right Scholar Audit badge
+    add_rect(slide, lx + 4.78, ltop + 1.14, 0.94, 1.44, fill=DARK_GOLD, border=None, rounded=True, radius=0.16)
+    add_textbox(
+        slide, lx + 4.82, ltop + 1.32, 0.86, 1.08,
+        text="Scholar\nAudit", font_name=FONT_HEAD, font_size=11.4, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Bottom caption inside Left Panel
+    add_textbox(
+        slide, lx + 0.24, py + ph - 0.36, lw - 0.48, 0.26,
+        text="Private test pages prevent LLM training-data contamination",
+        font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # === RIGHT PANEL: 3-Bar Word Error Rate Chart + Open GitHub Package ===
+    rx, rw = 6.80, 5.88
+    add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
+    add_textbox(
+        slide, rx + 0.24, py + 0.16, rw - 0.48, 0.32,
+        text="Modified Word Error Rate (Lower Is Better)",
+        font_name=FONT_HEAD, font_size=11.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Clean 3-bar descending staircase (verified Humphries et al. 2025 modified WER on 50-page corpus)
+    base_y = py + 2.48
+    max_h = 1.56
+    max_val = 15.0  # 15% scale so 13.2% sits cleanly near top
+    add_connector_arrow(slide, rx + 0.44, base_y, rx + rw - 0.30, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
+
+    bars = [
+        ("HTR Alone\n(Transkribus)", 13.2, "13.2%", ORANGE_FLAG, None),
+        ("Single LLM\n(Claude 3.5)", 8.9, "8.9%", DARK_GOLD, None),
+        ("Cross-Model\n(HTR + Claude)", 3.5, "3.5%", TEAL, "1.8% CER"),
+    ]
+    bar_xs = [rx + 1.18, rx + 2.94, rx + 4.70]
+    bw = 0.88
+    for (blbl, val, vtxt, bcol, sub_txt), bx in zip(bars, bar_xs):
+        bh = (val / max_val) * max_h
+        add_rect(slide, bx - bw / 2, base_y - bh, bw, bh, fill=bcol, border=None, rounded=True, radius=0.08)
+        pct_y = base_y - bh - (0.52 if sub_txt else 0.34)
+        add_textbox(
+            slide, bx - 0.68, pct_y, 1.36, 0.30,
+            text=vtxt, font_name=FONT_HEAD, font_size=13.4, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+        )
+        if sub_txt:
+            add_textbox(
+                slide, bx - 0.72, base_y - bh - 0.26, 1.44, 0.24,
+                text=sub_txt, font_name=FONT_HEAD, font_size=8.8, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+            )
+        add_textbox(
+            slide, bx - 0.80, base_y + 0.08, 1.60, 0.44,
+            text=blbl, font_name=FONT_HEAD, font_size=9.8, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP,
         )
 
-    # Stage 1: Primary Scan
-    x0 = bx_list[0]
-    add_rect(slide, x0, by, box_w, bh, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.08)
-    add_rect(slide, x0 + 0.48, by + 0.24, 1.54, 1.24, fill=LIGHT_GOLD, border=GOLD, border_pt=1.2, rounded=True, radius=0.06)
-    add_icon(slide, "manuscript_waves_gold", x0 + 0.62, by + 0.39, width=1.26, height=0.94)
-    add_textbox(slide, x0 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="1. Primary Scan", font_name=FONT_HEAD, font_size=11.0, bold=True, color=INK, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x0 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="18th–19th c. manuscript", font_size=9.2, color=MUTED, align=PP_ALIGN.CENTER)
-
-    # Stage 2: LLM Pass
-    x1 = bx_list[1]
-    add_rect(slide, x1, by, box_w, bh, fill=WHITE, border=GARNET, border_pt=1.2, rounded=True, radius=0.08)
-    add_rect(slide, x1 + 0.22, by + 0.26, box_w - 0.44, 1.18, fill=LIGHT_GARNET, border=GARNET, border_pt=0.9, rounded=True, radius=0.10)
-    add_textbox(slide, x1 + 0.26, by + 0.34, box_w - 0.52, 0.24, text="Verbatim Prompt", font_name=FONT_HEAD, font_size=9.6, bold=True, color=GARNET, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x1 + 0.26, by + 0.62, box_w - 0.52, 0.46, text='"Retain spelling, punctuation,\nline breaks & marginalia"', font_size=8.6, italic=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, x1 + 0.26, by + 1.12, box_w - 0.52, 0.24, text="API Version + temp=0.0", font_name=FONT_HEAD, font_size=8.4, bold=True, color=MUTED, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x1 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="2. LLM Pass", font_name=FONT_HEAD, font_size=11.0, bold=True, color=GARNET, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x1 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Transcribe + cross-model fix", font_size=9.1, color=MUTED, align=PP_ALIGN.CENTER)
-
-    # Stage 3: Scholar Audit
-    x2 = bx_list[2]
-    add_rect(slide, x2, by, box_w, bh, fill=WHITE, border=TEAL, border_pt=1.2, rounded=True, radius=0.08)
-    add_rect(slide, x2 + 0.22, by + 0.26, box_w - 0.44, 1.18, fill=LIGHT_TEAL, border=TEAL, border_pt=0.9, rounded=True, radius=0.10)
-    add_circle_icon(slide, x2 + 0.56, by + 0.58, 0.16, "check_white", fill=TEAL, icon_scale=1.05)
-    add_textbox(slide, x2 + 0.78, by + 0.44, 1.42, 0.28, text="vs. Human Key", font_name=FONT_HEAD, font_size=9.4, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, x2 + 0.34, by + 0.80, box_w - 0.64, 0.54, text="• Strict vs. modified error\n• Private uncontaminated set", font_size=8.7, color=INK, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18)
-    add_textbox(slide, x2 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="3. Scholar Audit", font_name=FONT_HEAD, font_size=11.0, bold=True, color=TEAL, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x2 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="50 private pages × 10 runs", font_size=9.1, color=MUTED, align=PP_ALIGN.CENTER)
-
-    # Stage 4: Transparent Record
-    x3 = bx_list[3]
-    add_rect(slide, x3, by, box_w, bh, fill=GARNET, border=GARNET, border_pt=1.2, rounded=True, radius=0.08)
-    add_textbox(slide, x3 + 0.12, by + 0.24, box_w - 0.24, 0.42, text="1.8% CER", font_name=FONT_HEAD, font_size=19, bold=True, color=GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, x3 + 0.12, by + 0.68, box_w - 0.24, 0.34, text="3.5% WER", font_name=FONT_HEAD, font_size=14.5, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_label_shape(
-        slide, x3 + 0.22, by + 1.10, box_w - 0.44, 0.28,
-        text="Modified (HTR + Claude) ✓", fill=DARK_GARNET, text_color=GOLD, border=GOLD, border_pt=0.8,
-        font_size=8.1, rounded=True, radius=0.28, pad_lr=0.04,
-    )
-    add_textbox(slide, x3 + 0.10, by + 1.58, box_w - 0.20, 0.28, text="4. Transparent Record", font_name=FONT_HEAD, font_size=10.8, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
-    add_textbox(slide, x3 + 0.10, by + 1.86, box_w - 0.20, 0.24, text="Strict: 3.0% / 9.0% + AI note", font_size=8.9, color=LIGHT_GARNET, align=PP_ALIGN.CENTER)
-
-    # BOTTOM SECTION: Ma, Zhang & Wisnicki (2025) Disclosure Gap
-    gy, gh = wf_y + wf_h + 0.22, 1.32
-    add_rect(slide, 0.65, gy, 12.03, gh, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.10)
-    add_rect(slide, 0.65, gy + 0.06, 0.11, gh - 0.12, fill=DARK_GOLD, border=None)
+    # Bottom Open GitHub Package Box (mirrors Slide 6 Figshare & Slide 8 OSF)
+    opy = py + ph - 1.16
+    add_rect(slide, rx + 0.22, opy, rw - 0.44, 0.96, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
     add_textbox(
-        slide, 0.96, gy + 0.12, 7.60, 0.28,
-        text="The Humanities Disclosure Gap  —  Ma, Zhang & Wisnicki (2025) Survey (n = 99)",
-        font_name=FONT_HEAD, font_size=10.8, bold=True, color=DARK_GOLD, valign=MSO_ANCHOR.MIDDLE,
+        slide, rx + 0.38, opy + 0.10, rw - 0.76, 0.26,
+        text="Open GitHub Package:  Transcription_Pearl",
+        font_name=FONT_HEAD, font_size=10.0, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE,
     )
-
-    # Progress bar 1: Say Disclosure Necessary (63%)
-    add_textbox(slide, 0.96, gy + 0.50, 1.88, 0.26, text="Say Disclose (63%)", font_name=FONT_HEAD, font_size=9.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
-    add_rect(slide, 2.88, gy + 0.52, 5.20, 0.22, fill=LIGHT_GARNET, border=None, rounded=True, radius=0.35)
-    add_rect(slide, 2.88, gy + 0.52, 3.28, 0.22, fill=GARNET, border=None, rounded=True, radius=0.35)
-    add_textbox(slide, 6.26, gy + 0.50, 1.90, 0.26, text="Endorse necessity", font_name=FONT_HEAD, font_size=8.6, bold=True, color=GARNET, valign=MSO_ANCHOR.MIDDLE)
-
-    # Progress bar 2: Have Actually Disclosed (28%)
-    add_textbox(slide, 0.96, gy + 0.88, 1.88, 0.26, text="Have Disclosed (28%)", font_name=FONT_HEAD, font_size=9.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
-    add_rect(slide, 2.88, gy + 0.90, 5.20, 0.22, fill=LIGHT_SLATE, border=None, rounded=True, radius=0.35)
-    add_rect(slide, 2.88, gy + 0.90, 1.46, 0.22, fill=SLATE, border=None, rounded=True, radius=0.35)
-    add_textbox(slide, 4.44, gy + 0.88, 2.20, 0.26, text="Actually disclosed in practice", font_name=FONT_HEAD, font_size=8.6, bold=True, color=SLATE, valign=MSO_ANCHOR.MIDDLE)
-
-    # Right Fix Badge
-    add_rect(slide, 8.80, gy + 0.20, 3.64, 0.92, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
-    add_textbox(slide, 8.92, gy + 0.28, 3.40, 0.26, text="90% Want Real Substance", font_name=FONT_HEAD, font_size=10.2, bold=True, color=TEAL, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, 8.92, gy + 0.56, 3.40, 0.48, text="Brief (54%) or detailed (36%)\nnotes — not just Yes/No", font_size=9.2, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    pkg_pills = ["Published Prompts", "Python GUI & Scripts", "AI Use Note"]
+    pw = 1.62
+    pgap = 0.14
+    px0 = rx + 0.38
+    for pi, ptxt in enumerate(pkg_pills):
+        add_label_shape(
+            slide, px0 + pi * (pw + pgap), opy + 0.46, pw, 0.36,
+            text=ptxt, fill=WHITE, text_color=TEAL, border=TEAL, border_pt=0.9,
+            font_size=9.2, rounded=True, radius=0.22,
+        )
 
     add_citation_bar(
         slide,
-        "Humphries, Leddy, Downton et al. (2025), Historical Methods 58(3):175–193 (DOI: 10.1080/01615440.2025.2500309)  •  Ma, Zhang & Wisnicki (2025), arXiv:2507.03216",
+        "Humphries, Leddy, Downton et al. (2025), Historical Methods 58(3):175–193 (DOI: 10.1080/01615440.2025.2500309)",
     )
 
 
