@@ -1153,7 +1153,6 @@ def build_slide_6(prs: Presentation) -> None:
         prs,
         title="STEM: Auditing Ecological Data Extraction",
         slide_num=6,
-        kicker="LITERATURE SPOTLIGHT  •  STEM",
     )
 
     py, ph = top + 0.18, 4.46
@@ -1303,7 +1302,6 @@ def build_slide_7(prs: Presentation) -> None:
         prs,
         title="Humanities: Transparent Archival Transcription",
         slide_num=7,
-        kicker="LITERATURE SPOTLIGHT  •  HUMANITIES",
     )
 
     py, ph = top + 0.18, 4.46
@@ -1447,7 +1445,6 @@ def build_slide_8(prs: Presentation) -> None:
         prs,
         title="Social Sciences: Human–LLM Qualitative Coding",
         slide_num=8,
-        kicker="LITERATURE SPOTLIGHT  •  SOCIAL SCIENCES",
     )
 
     py, ph = top + 0.18, 4.46
@@ -1637,15 +1634,29 @@ def build_slide_9(prs: Presentation) -> None:
     add_rect(slide, 0.65, by, 12.03, 0.09, fill=GOLD, border=None)
 
     add_textbox(
-        slide, 1.00, by + 0.28, 7.35, 1.25,
+        slide, 1.00, by + 0.22, 7.35, 1.04,
         text="You can’t responsibly disclose or defend\nyour outputs if you didn’t track your process.",
-        font_name=FONT_HEAD, font_size=21, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.18,
+        font_name=FONT_HEAD, font_size=20.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.16,
     )
-    add_textbox(
-        slide, 1.00, by + 1.56, 7.35, 0.40,
-        text="Up Next: Mary  —  Outputs of Research & Research Misconduct",
-        font_name=FONT_BODY, font_size=14, color=SOFT_CREAM,
+    # Editable placeholder box for the presentation's own Git repository link
+    add_rect(
+        slide, 1.00, by + 1.38, 7.30, 0.56,
+        fill=DARK_GARNET, border=GOLD, border_pt=0.9, rounded=True, radius=0.18,
     )
+    tb_repo = add_textbox(slide, 1.18, by + 1.40, 6.96, 0.52, valign=MSO_ANCHOR.MIDDLE)
+    p_repo = tb_repo.text_frame.paragraphs[0]
+    r_rlbl = p_repo.add_run()
+    r_rlbl.text = "See this deck’s AI trail (Git):   "
+    r_rlbl.font.name = FONT_HEAD
+    r_rlbl.font.size = Pt(11.2)
+    r_rlbl.font.bold = True
+    apply_color(r_rlbl.font.color, GOLD)
+
+    r_rurl = p_repo.add_run()
+    r_rurl.text = "[insert GitHub repo link]"
+    r_rurl.font.name = FONT_MONO
+    r_rurl.font.size = Pt(11.0)
+    apply_color(r_rurl.font.color, WHITE)
 
     # Vertical gold divider
     add_rect(slide, 8.68, by + 0.34, 0.03, bh - 0.60, fill=GOLD, border=None)
