@@ -1520,60 +1520,53 @@ def build_slide_8(prs: Presentation) -> None:
         font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # === RIGHT PANEL: Real Coding Performance (F1) + Disagreement Triage + Open OSF ===
+    # === RIGHT PANEL: Real 2-Bar Percentage Split + Open OSF Package (Zero ML Jargon) ===
     rx, rw = 6.80, 5.88
     add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
     add_textbox(
         slide, rx + 0.24, py + 0.16, rw - 0.48, 0.32,
-        text="Real Coding Results & Human Triage (1,253 Articles)",
-        font_name=FONT_HEAD, font_size=11.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+        text="Multi-Model Agreement Across 1,253 Articles",
+        font_name=FONT_HEAD, font_size=11.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # Left 2/3: Clean 2-bar real F1 comparison (strict 0-1.0 F1 scale)
-    base_y = py + 2.48
-    max_h = 1.60
-    add_connector_arrow(slide, rx + 0.38, base_y, rx + 3.66, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
+    # Clean 2-bar single-scale percentage chart (74-91% unanimous vs. 9-26% disagreements)
+    base_y = py + 2.22
+    max_h = 1.44
+    add_connector_arrow(slide, rx + 0.56, base_y, rx + rw - 0.56, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
 
-    f1_bars = [
-        ("Relevant\nTopic", 0.83, "0.83 F1", TEAL, None),
-        ("Inequality\n(Local LLM)", 0.75, "0.75 F1", DARK_GOLD, "≈ GPT-4 (0.77)"),
+    triage_bars = [
+        ("Unanimous Agreement", "Models agree — audit sample", 0.83, "74–91%", TEAL, None),
+        ("Model Disagreements", "Ambiguous cases hand-coded", 0.22, "9–26%", ORANGE_FLAG, "Human review!"),
     ]
-    bar_xs = [rx + 1.18, rx + 2.86]
-    bw = 0.88
-    for (blbl, val, vtxt, bcol, sub_txt), bx in zip(f1_bars, bar_xs):
+    bar_xs = [rx + 1.66, rx + 4.22]
+    bw = 1.18
+    for (blbl, bsub, val, vtxt, bcol, flag_txt), bx in zip(triage_bars, bar_xs):
         bh = val * max_h
         add_rect(slide, bx - bw / 2, base_y - bh, bw, bh, fill=bcol, border=None, rounded=True, radius=0.08)
-        pct_y = base_y - bh - (0.50 if sub_txt else 0.34)
+        pct_y = base_y - bh - (0.56 if flag_txt else 0.36)
         add_textbox(
-            slide, bx - 0.72, pct_y, 1.44, 0.30,
-            text=vtxt, font_name=FONT_HEAD, font_size=13.0, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+            slide, bx - 0.90, pct_y, 1.80, 0.32,
+            text=vtxt, font_name=FONT_HEAD, font_size=14.2, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
         )
-        if sub_txt:
+        if flag_txt:
             add_textbox(
-                slide, bx - 0.76, base_y - bh - 0.24, 1.52, 0.22,
-                text=sub_txt, font_name=FONT_HEAD, font_size=8.6, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+                slide, bx - 0.90, base_y - bh - 0.28, 1.80, 0.24,
+                text=flag_txt, font_name=FONT_HEAD, font_size=9.4, bold=True, color=RED_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
             )
         add_textbox(
-            slide, bx - 0.76, base_y + 0.08, 1.52, 0.44,
-            text=blbl, font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP,
+            slide, bx - 1.18, base_y + 0.08, 2.36, 0.26,
+            text=blbl, font_name=FONT_HEAD, font_size=10.4, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        )
+        add_textbox(
+            slide, bx - 1.18, base_y + 0.34, 2.36, 0.24,
+            text=bsub, font_size=9.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
         )
 
-    # Subtle vertical separator + Right 1/3 Disagreement Triage callout (separate scale from F1!)
-    add_connector_arrow(slide, rx + 3.84, py + 0.76, rx + 3.84, py + 2.94, color=SUBTLE_LINE, width_pt=1.1, end_arrow=False, dash=MSO_LINE_DASH_STYLE.DASH)
-    tx, ty, tw, th = rx + 4.02, py + 0.84, 1.64, 2.02
-    add_rect(slide, tx, ty, tw, th, fill=LIGHT_GARNET, border=ORANGE_FLAG, border_pt=1.2, rounded=True, radius=0.14)
+    # Quiet 1-line open-source equivalence note
     add_textbox(
-        slide, tx + 0.06, ty + 0.16, tw - 0.12, 0.46,
-        text="9–26%", font_name=FONT_HEAD, font_size=19.0, bold=True, color=RED_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-    )
-    add_textbox(
-        slide, tx + 0.08, ty + 0.68, tw - 0.16, 0.42,
-        text="Model\nDisagreements", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-    )
-    add_rect(slide, tx + 0.34, ty + 1.18, tw - 0.68, 0.03, fill=ORANGE_FLAG, border=None)
-    add_textbox(
-        slide, tx + 0.08, ty + 1.28, tw - 0.16, 0.62,
-        text="Flagged for\nhuman review", font_name=FONT_HEAD, font_size=9.4, bold=True, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        slide, rx + 0.26, py + 2.94, rw - 0.52, 0.26,
+        text="Local open-source models (Llama 3, Gemma 2) matched GPT-4 accuracy",
+        font_name=FONT_HEAD, font_size=9.4, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
     # Bottom Open Replication Package Box (3 roomy pills matching Slides 6 & 7)
