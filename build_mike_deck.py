@@ -1343,11 +1343,11 @@ def build_slide_7(prs: Presentation) -> None:
         text="Private uncontaminated set", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # Bottom lane: HTR + LLM APIs
+    # Bottom lane: Handwriting OCR + LLM APIs
     add_rect(slide, lx + 2.22, ltop + 2.18, 2.12, 1.14, fill=LIGHT_SLATE, border=SLATE, border_pt=1.2, rounded=True, radius=0.12)
     add_textbox(
         slide, lx + 2.28, ltop + 2.28, 2.00, 0.28,
-        text="HTR + LLM APIs", font_name=FONT_HEAD, font_size=10.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        text="Handwriting OCR + LLMs", font_name=FONT_HEAD, font_size=10.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_textbox(
         slide, lx + 2.28, ltop + 2.58, 2.00, 0.28,
@@ -1392,9 +1392,9 @@ def build_slide_7(prs: Presentation) -> None:
     add_connector_arrow(slide, rx + 0.44, base_y, rx + rw - 0.30, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
 
     bars = [
-        ("HTR Alone\n(Transkribus)", 13.2, "13.2%", ORANGE_FLAG, None),
+        ("Handwriting OCR\n(Transkribus)", 13.2, "13.2%", ORANGE_FLAG, None),
         ("Single LLM\n(Claude 3.5)", 8.9, "8.9%", DARK_GOLD, None),
-        ("Cross-Model\n(HTR + Claude)", 3.5, "3.5%", TEAL, "1.8% CER"),
+        ("Cross-Model\n(OCR + Claude)", 3.5, "3.5%", TEAL, "1.8% char error"),
     ]
     bar_xs = [rx + 1.18, rx + 2.94, rx + 4.70]
     bw = 0.88
@@ -1442,7 +1442,7 @@ def build_slide_7(prs: Presentation) -> None:
 
 
 def build_slide_8(prs: Presentation) -> None:
-    """Slide 8: Literature Spotlight — Social Sciences (100% Native Editable)."""
+    """Slide 8: Literature Spotlight — Social Sciences (Than et al. 2025, real data matching Slides 6 & 7)."""
     slide, top = setup_visual_slide(
         prs,
         title="Social Sciences: Human–LLM Qualitative Coding",
@@ -1452,109 +1452,152 @@ def build_slide_8(prs: Presentation) -> None:
 
     py, ph = top + 0.18, 4.46
 
-    # LEFT PANEL: Hybrid Qualitative Coding Workflow
+    # === LEFT PANEL: Hybrid Qualitative Coding Workflow (matches Slides 6 & 7) ===
     lx, lw = 0.65, 5.86
     ltop = add_panel_with_header(
         slide, lx, py, lw, ph,
         title="Hybrid Qualitative Coding Workflow",
-        header_fill=TEAL, body_fill=LIGHT_BG, border=BORDER, header_h=0.52, title_size=11.8,
+        header_fill=TEAL, body_fill=LIGHT_BG, border=BORDER, header_h=0.52, title_size=12.0,
     )
 
-    # Text Corpus box
-    add_rect(slide, lx + 0.24, ltop + 1.18, 1.38, 1.34, fill=WHITE, border=SLATE, border_pt=1.2, rounded=True, radius=0.10)
-    add_icon(slide, "doc_page_slate", lx + 0.64, ltop + 1.34, width=0.58, height=0.58)
-    add_textbox(slide, lx + 0.30, ltop + 1.98, 1.26, 0.44, text="Text\nCorpus", font_name=FONT_HEAD, font_size=9.8, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    # Input: 1,253 News Articles
+    add_rect(slide, lx + 0.22, ltop + 1.12, 1.42, 1.44, fill=WHITE, border=SLATE, border_pt=1.2, rounded=True, radius=0.10)
+    add_icon(slide, "doc_page_slate", lx + 0.64, ltop + 1.28, width=0.58, height=0.58)
+    add_textbox(
+        slide, lx + 0.26, ltop + 1.94, 1.34, 0.50,
+        text="1,253 News\nArticles", font_name=FONT_HEAD, font_size=10.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
 
     # Split arrows
-    add_connector_arrow(slide, lx + 1.66, ltop + 1.66, lx + 2.18, ltop + 0.96, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
-    add_connector_arrow(slide, lx + 1.66, ltop + 2.04, lx + 2.18, ltop + 2.74, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 1.68, ltop + 1.64, lx + 2.18, ltop + 0.96, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 1.68, ltop + 2.04, lx + 2.18, ltop + 2.74, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
 
     # Top lane: Human Coders
-    add_rect(slide, lx + 2.22, ltop + 0.44, 2.10, 1.00, fill=LIGHT_GARNET, border=GARNET, border_pt=1.2, rounded=True, radius=0.12)
-    add_textbox(slide, lx + 2.30, ltop + 0.56, 1.94, 0.28, text="Human Coders", font_name=FONT_HEAD, font_size=10.5, bold=True, color=GARNET, align=PP_ALIGN.CENTER)
-    add_textbox(slide, lx + 2.30, ltop + 0.88, 1.94, 0.44, text="Gold-standard\ncodebook", font_size=9.0, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_rect(slide, lx + 2.22, ltop + 0.40, 2.12, 1.08, fill=LIGHT_GARNET, border=GARNET, border_pt=1.2, rounded=True, radius=0.12)
+    add_textbox(
+        slide, lx + 2.28, ltop + 0.50, 2.00, 0.28,
+        text="Human Coders", font_name=FONT_HEAD, font_size=10.8, bold=True, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 0.80, 2.00, 0.28,
+        text="14-page codebook", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 1.08, 2.00, 0.26,
+        text="Gold-standard labels", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
 
-    # Bottom lane: LLMs Benchmarked
-    add_rect(slide, lx + 2.22, ltop + 2.24, 2.10, 1.06, fill=LIGHT_SLATE, border=SLATE, border_pt=1.2, rounded=True, radius=0.12)
-    add_textbox(slide, lx + 2.28, ltop + 2.34, 1.98, 0.28, text="LLMs Benchmarked", font_name=FONT_HEAD, font_size=10.2, bold=True, color=SLATE, align=PP_ALIGN.CENTER)
-    add_textbox(slide, lx + 2.28, ltop + 2.68, 1.98, 0.50, text="GPT-4 • Llama 3/3.1 • Gemma 2\n(Ollama local + prompts)", font_size=8.3, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    # Bottom lane: Local LLMs + GPT-4
+    add_rect(slide, lx + 2.22, ltop + 2.18, 2.12, 1.14, fill=LIGHT_SLATE, border=SLATE, border_pt=1.2, rounded=True, radius=0.12)
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.28, 2.00, 0.28,
+        text="Local LLMs + GPT-4", font_name=FONT_HEAD, font_size=10.6, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.58, 2.00, 0.28,
+        text="Llama 3 • Gemma 2 (Ollama)", font_name=FONT_HEAD, font_size=9.2, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, lx + 2.28, ltop + 2.88, 2.00, 0.30,
+        text="Published prompt • temp = 0", font_size=8.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
 
-    # Converge arrows to ICR Audit
-    add_connector_arrow(slide, lx + 4.36, ltop + 0.96, lx + 4.74, ltop + 1.62, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
-    add_connector_arrow(slide, lx + 4.36, ltop + 2.74, lx + 4.74, ltop + 2.08, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    # Converge arrows to Reliability Audit
+    add_connector_arrow(slide, lx + 4.38, ltop + 0.96, lx + 4.74, ltop + 1.62, color=GARNET, width_pt=2.2, arrow_w="sm", arrow_len="sm")
+    add_connector_arrow(slide, lx + 4.38, ltop + 2.74, lx + 4.74, ltop + 2.08, color=SLATE, width_pt=2.2, arrow_w="sm", arrow_len="sm")
 
-    # ICR Audit badge
+    # Right Reliability Audit badge (plain-English, no green checkmark)
     add_rect(slide, lx + 4.78, ltop + 1.14, 0.94, 1.44, fill=TEAL, border=None, rounded=True, radius=0.16)
-    add_circle_icon(slide, lx + 5.25, ltop + 1.56, 0.19, "check_teal", fill=WHITE, icon_scale=1.08)
-    add_textbox(slide, lx + 4.82, ltop + 1.88, 0.86, 0.52, text="ICR\nAudit", font_name=FONT_HEAD, font_size=10.4, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(
+        slide, lx + 4.80, ltop + 1.32, 0.90, 1.08,
+        text="Reliability\nAudit", font_name=FONT_HEAD, font_size=10.2, bold=True, color=WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
 
     # Bottom caption
     add_textbox(
         slide, lx + 0.24, py + ph - 0.36, lw - 0.48, 0.26,
-        text="Human coders define categories & validate every model pass",
-        font_size=9.2, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        text="1-sentence LLM justifications let scholars audit model reasoning",
+        font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # RIGHT PANEL: Native Editable Agreement Bar Chart + Open Replication Package
+    # === RIGHT PANEL: Real Coding Performance (F1) + Disagreement Triage + Open OSF ===
     rx, rw = 6.80, 5.88
     add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
-    add_textbox(slide, rx + 0.24, py + 0.16, rw - 0.48, 0.30, text="Code-by-Code Agreement Check (Illustrative)", font_name=FONT_HEAD, font_size=11.0, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(
+        slide, rx + 0.24, py + 0.16, rw - 0.48, 0.32,
+        text="Real Coding Results & Human Triage (1,253 Articles)",
+        font_name=FONT_HEAD, font_size=11.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
+    )
 
-    # Legend swatches
-    legend_items = [
-        (rx + 0.58, GARNET, "Human–Human"),
-        (rx + 2.28, TEAL, "Human–LLM (pass)"),
-        (rx + 4.18, ORANGE_FLAG, "Flagged"),
+    # Left 2/3: Clean 2-bar real F1 comparison (strict 0-1.0 F1 scale)
+    base_y = py + 2.48
+    max_h = 1.60
+    add_connector_arrow(slide, rx + 0.38, base_y, rx + 3.66, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
+
+    f1_bars = [
+        ("Relevant\nTopic", 0.83, "0.83 F1", TEAL, None),
+        ("Inequality\n(Local LLM)", 0.75, "0.75 F1", DARK_GOLD, "≈ GPT-4 (0.77)"),
     ]
-    for lx_s, lcol, llbl in legend_items:
-        add_rect(slide, lx_s, py + 0.58, 0.20, 0.15, fill=lcol, border=None)
-        add_textbox(slide, lx_s + 0.26, py + 0.52, 1.45, 0.26, text=llbl, font_size=8.8, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
-
-    # Native editable grouped bars + dashed target threshold
-    base_y = py + 2.66
-    max_h = 1.68
-    thresh_y = base_y - 0.80 * max_h
-    add_connector_arrow(slide, rx + 0.46, base_y, rx + rw - 0.28, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
-    add_connector_arrow(slide, rx + 0.46, thresh_y, rx + rw - 0.28, thresh_y, color=DARK_GOLD, width_pt=1.3, end_arrow=False, dash=MSO_LINE_DASH_STYLE.DASH)
-    add_textbox(slide, rx + rw - 1.48, thresh_y - 0.24, 1.24, 0.22, text="Target threshold", font_name=FONT_HEAD, font_size=8.4, bold=True, color=DARK_GOLD, align=PP_ALIGN.RIGHT)
-
-    bar_groups = [
-        ("Theme A", 0.90, 0.87, TEAL, False),
-        ("Theme B", 0.86, 0.83, TEAL, False),
-        ("Theme C\n(nuanced)", 0.84, 0.57, ORANGE_FLAG, True),
-    ]
-    g_xs = [rx + 1.08, rx + 2.74, rx + 4.40]
-    bw = 0.46
-    for (glabel, h1, h2, c2, flagged), gx in zip(bar_groups, g_xs):
-        b1h = h1 * max_h
-        b2h = h2 * max_h
-        add_rect(slide, gx - bw - 0.04, base_y - b1h, bw, b1h, fill=GARNET, border=None)
-        add_rect(slide, gx + 0.04, base_y - b2h, bw, b2h, fill=c2, border=None)
-        add_textbox(slide, gx - 0.68, base_y + 0.06, 1.36, 0.42, text=glabel, font_name=FONT_HEAD, font_size=9.2, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP)
-        if flagged:
+    bar_xs = [rx + 1.18, rx + 2.86]
+    bw = 0.88
+    for (blbl, val, vtxt, bcol, sub_txt), bx in zip(f1_bars, bar_xs):
+        bh = val * max_h
+        add_rect(slide, bx - bw / 2, base_y - bh, bw, bh, fill=bcol, border=None, rounded=True, radius=0.08)
+        pct_y = base_y - bh - (0.50 if sub_txt else 0.34)
+        add_textbox(
+            slide, bx - 0.72, pct_y, 1.44, 0.30,
+            text=vtxt, font_name=FONT_HEAD, font_size=13.0, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+        )
+        if sub_txt:
             add_textbox(
-                slide, gx - 0.08, base_y - b2h - 0.40, 0.92, 0.36,
-                text="Human\nreview!", font_name=FONT_HEAD, font_size=8.6, bold=True, color=RED_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+                slide, bx - 0.76, base_y - bh - 0.24, 1.52, 0.22,
+                text=sub_txt, font_name=FONT_HEAD, font_size=8.6, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
             )
+        add_textbox(
+            slide, bx - 0.76, base_y + 0.08, 1.52, 0.44,
+            text=blbl, font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP,
+        )
 
-    # Bottom Open Replication Package box
-    opy = py + ph - 1.18
-    add_rect(slide, rx + 0.22, opy, rw - 0.44, 0.98, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
-    add_textbox(slide, rx + 0.38, opy + 0.10, rw - 0.76, 0.26, text="SocArXiv Preprint + Appendices:  osf.io/wg82k", font_name=FONT_HEAD, font_size=10.0, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE)
-    pkg_pills = ["Codebook", "Prompts", "Agreement", "GitHub Code"]
-    pw = 1.22
-    pgap = 0.12
+    # Subtle vertical separator + Right 1/3 Disagreement Triage callout (separate scale from F1!)
+    add_connector_arrow(slide, rx + 3.84, py + 0.76, rx + 3.84, py + 2.94, color=SUBTLE_LINE, width_pt=1.1, end_arrow=False, dash=MSO_LINE_DASH_STYLE.DASH)
+    tx, ty, tw, th = rx + 4.02, py + 0.84, 1.64, 2.02
+    add_rect(slide, tx, ty, tw, th, fill=LIGHT_GARNET, border=ORANGE_FLAG, border_pt=1.2, rounded=True, radius=0.14)
+    add_textbox(
+        slide, tx + 0.06, ty + 0.16, tw - 0.12, 0.46,
+        text="9–26%", font_name=FONT_HEAD, font_size=19.0, bold=True, color=RED_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_textbox(
+        slide, tx + 0.08, ty + 0.68, tw - 0.16, 0.42,
+        text="Model\nDisagreements", font_name=FONT_HEAD, font_size=10.0, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+    add_rect(slide, tx + 0.34, ty + 1.18, tw - 0.68, 0.03, fill=ORANGE_FLAG, border=None)
+    add_textbox(
+        slide, tx + 0.08, ty + 1.28, tw - 0.16, 0.62,
+        text="Flagged for\nhuman review", font_name=FONT_HEAD, font_size=9.4, bold=True, color=GARNET, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Bottom Open Replication Package Box (3 roomy pills matching Slides 6 & 7)
+    opy = py + ph - 1.16
+    add_rect(slide, rx + 0.22, opy, rw - 0.44, 0.96, fill=LIGHT_TEAL, border=TEAL, border_pt=1.1, rounded=True, radius=0.14)
+    add_textbox(
+        slide, rx + 0.38, opy + 0.10, rw - 0.76, 0.26,
+        text="SocArXiv Preprint + Appendices:  osf.io/wg82k",
+        font_name=FONT_HEAD, font_size=10.0, bold=True, color=TEAL, valign=MSO_ANCHOR.MIDDLE,
+    )
+    pkg_pills = ["Codebook", "Published Prompts", "Agreement & Code"]
+    pw = 1.62
+    pgap = 0.14
     px0 = rx + 0.38
-    for pi, plbl in enumerate(pkg_pills):
+    for pi, ptxt in enumerate(pkg_pills):
         add_label_shape(
             slide, px0 + pi * (pw + pgap), opy + 0.46, pw, 0.36,
-            text=plbl, fill=WHITE, text_color=SLATE, border=TEAL, border_pt=0.9,
-            font_size=9.0, rounded=True, radius=0.22,
+            text=ptxt, fill=WHITE, text_color=TEAL, border=TEAL, border_pt=0.9,
+            font_size=9.2, rounded=True, radius=0.22,
         )
 
     add_citation_bar(
         slide,
-        "Than, Fan, Law, Nelson & McCall (2025), Sociological Methods & Research 54(3):849–888 (DOI: 10.1177/00491241251339188; SocArXiv Preprint: osf.io/wg82k)",
+        "Than, Fan, Law, Nelson & McCall (2025), Sociological Methods & Research 54(3):849–888 (DOI: 10.1177/00491241251339188)",
     )
 
 
