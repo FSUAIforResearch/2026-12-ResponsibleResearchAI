@@ -1603,10 +1603,10 @@ def build_slide_9(prs: Presentation) -> None:
     )
 
     habits = [
-        (GARNET, LIGHT_GARNET, "1. Decide Day 1", "Set boundaries early", "flag_white"),
-        (SLATE, LIGHT_SLATE, "2. Match the Tool", "Docs / Cloud  or  Git", "branch_nodes_white"),
-        (TEAL, LIGHT_TEAL, "3. Log Verification", "Human check > prompt", "shield_check_white"),
-        (DARK_GOLD, LIGHT_GOLD, "4. Keep Trail Ready", "Easy disclosure later", "share_nodes_white"),
+        (GARNET, LIGHT_GARNET, "1. Decide Day 1", "Set AI role\n& limits", "flag_white"),
+        (SLATE, LIGHT_SLATE, "2. Match the Tool", "Logs, named drafts,\nor Git", "branch_nodes_white"),
+        (TEAL, LIGHT_TEAL, "3. Log Verification", "Log how you\nverified outputs", "shield_check_white"),
+        (DARK_GOLD, LIGHT_GOLD, "4. Keep Trail Ready", "Archive milestones\nfor disclosure", "share_nodes_white"),
     ]
 
     cw = 2.81
@@ -1618,16 +1618,16 @@ def build_slide_9(prs: Presentation) -> None:
         add_rect(slide, cx, cy_card, cw, ch_card, fill=WHITE, border=BORDER, border_pt=1.1, rounded=True, radius=0.05)
         add_rect(slide, cx + 0.05, cy_card, cw - 0.10, 0.10, fill=col, border=None, rounded=False)
         add_circle_icon(
-            slide, cx + cw / 2, cy_card + 1.02, 0.48, hicon,
+            slide, cx + cw / 2, cy_card + 0.96, 0.48, hicon,
             fill=col, border=WHITE, border_pt=2.2, icon_scale=1.08, halo_fill=halo,
         )
         add_textbox(
-            slide, cx + 0.12, cy_card + 1.72, cw - 0.24, 0.34,
-            text=htitle, font_name=FONT_HEAD, font_size=13.0, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+            slide, cx + 0.12, cy_card + 1.64, cw - 0.24, 0.34,
+            text=htitle, font_name=FONT_HEAD, font_size=13.4, bold=True, color=col, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
         )
         add_textbox(
-            slide, cx + 0.12, cy_card + 2.12, cw - 0.24, 0.32,
-            text=hsub, font_size=10.8, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+            slide, cx + 0.14, cy_card + 2.04, cw - 0.28, 0.62,
+            text=hsub, font_size=11.6, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP, line_spacing=1.18,
         )
 
     # Bottom Garnet Handoff Hero Banner (already native, now theme-bound)
@@ -1652,14 +1652,14 @@ def build_slide_9(prs: Presentation) -> None:
 
     # Right Q&A Callout
     add_textbox(
-        slide, 8.95, by + 0.36, 3.45, 0.42,
-        text="CLARIFICATORY Q&A",
-        font_name=FONT_HEAD, font_size=12, bold=True, color=GOLD, align=PP_ALIGN.CENTER,
+        slide, 8.95, by + 0.42, 3.45, 0.40,
+        text="QUICK Q&A",
+        font_name=FONT_HEAD, font_size=12.4, bold=True, color=GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_label_shape(
-        slide, 9.10, by + 0.88, 3.15, 0.72,
-        text="Questions?\n(~2 minutes)",
-        fill=GOLD, text_color=DARK_GARNET, font_size=15, rounded=True, radius=0.18,
+        slide, 9.10, by + 0.94, 3.15, 0.72,
+        text="Questions?",
+        fill=GOLD, text_color=DARK_GARNET, font_size=17.5, rounded=True, radius=0.22,
     )
 
 
