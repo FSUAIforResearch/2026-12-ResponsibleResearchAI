@@ -1,6 +1,6 @@
 # Session History Summary — December 6, 2026: Literature Trilogy Polish, Office Covers, Dedicated Case Studies & Animations
 
-- **Date:** December 6, 2026 (00:02–23:04 EST)
+- **Date:** December 6, 2026 (00:02–23:16 EST)
 - **Human Author / Reviewer:** Mike
 - **AI Assistant / Environment:** Antigravity CLI (Gemini)
 - **Goal:** Unify the STEM/Humanities/Social Sciences literature trilogy visually, polish the closing takeaway slide with a Git AI-trail link slot, expand the afternoon case studies into 3 dedicated de-scaffolded discussion slides, add matching office/session cover slides (15 slides total), add minimal Google Slides–safe click animations, and split session logs by day.
@@ -30,6 +30,7 @@
 | **22:42** | Daily Session Log Split | Requested splitting the growing session summaries into one file per working day. | Split session history cleanly into 4 daily files (`2026-12-01`, `2026-12-02`, `2026-12-05`, `2026-12-06`) under `sessions/` and removed the merged multi-day file. |
 | **22:46–22:50** | Public GitHub URL & Scannable QR Code (Slide 10) | Requested adding the public Git repo URL and a small scannable QR code to the closing slide. | Pulled live remote URL (`https://github.com/FSUAIforResearch/2026-12-ResponsibleResearchAI`), added `segno` QR generation (`qr_repo.svg` + high-contrast `qr_repo.png`, error correction `M`, `border=2`) to [render_icons.py](../render_icons.py), and updated Slide 10's bottom Garnet banner with the clickable repo box (`click_action.hyperlink` to preserve crisp white text over FSU's Garnet `hlink` theme color) plus a Gold-bordered `1.34"` QR card (`Scan for Git repo`). |
 | **22:53–23:04** | Slide 9 Trim & Trilogy Alignment | Tested a 3-bar Human-Coder accuracy variant (`83% / 83% / 86%`), rejected it in favor of keeping the clearer 2-bar `74–91%` vs. `9–26%` (`Human review!`) visual, and requested trimming the extra small text on Slide 9. | Kept the 2-bar visual, removed the two `9.0pt` bar subtitles and the extra `9.4pt` line above the OSF box, and aligned the chart baseline (`py + 2.48`) cleanly with Slides 7 and 8 (`25 → 22` text shapes). |
+| **23:15–23:16** | Sync Manual PowerPoint Edits to Script | Made direct manual edits in PowerPoint (`Slidedeck_Mike.pptx`) and asked to reflect them back into [build_mike_deck.py](../build_mike_deck.py). | Diffed all 15 slides and synced 2 human refinements back into [build_mike_deck.py](../build_mike_deck.py): removed the `"Already routine"` and `"Log in real time"` header badges on Slide 3, and tightened Slide 4's *Rule of Thumb* ending from `"log it once."` → `"log it."`. |
 
 ---
 

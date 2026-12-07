@@ -835,11 +835,6 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
         border=BORDER,
         header_h=0.54,
         title_size=11.5,
-        badge_text="Already routine",
-        badge_fill=MID_SLATE,
-        badge_text_color=WHITE,
-        badge_border=BORDER_SLATE,
-        badge_w=1.34,
     )
 
     left_rows = [
@@ -883,10 +878,6 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
         border_pt=1.2,
         header_h=0.54,
         title_size=11.5,
-        badge_text="Log in real time",
-        badge_fill=GOLD,
-        badge_text_color=DARK_GARNET,
-        badge_w=1.38,
     )
     for i in range(4):
         ry = row_start_y + i * (row_h + row_gap)
@@ -1030,7 +1021,7 @@ def build_slide_3(prs: Presentation, slide_num: int = 4) -> None:
     )
     add_textbox(
         slide, 2.86, b3_y + 0.06, 9.64, b3_h - 0.12,
-        text="If AI shaped your methods, data, analysis, or published text — log it once.",
+        text="If AI shaped your methods, data, analysis, or published text — log it.",
         font_name=FONT_HEAD, font_size=12.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
     )
 
