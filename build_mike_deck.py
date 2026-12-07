@@ -2013,7 +2013,7 @@ def build_slide_10(prs: Presentation, slide_num: int = 12) -> None:
             "manuscripts planned for Elsevier and Oxford University Press."
         ),
         facts=[
-            ("DATA & RISK", "Public labor statistics\n(low sensitivity)"),
+            ("DATA SOURCE", "Public labor statistics"),
             ("AI TOOL & ROLE", "Replit — “vibe-coded”\ndashboard & simulator"),
             ("SPONSOR", "Spencer Foundation\n(private foundation)"),
             ("TARGET VENUES", "Elsevier & Oxford\nUniversity Press"),
@@ -2023,13 +2023,13 @@ def build_slide_10(prs: Presentation, slide_num: int = 12) -> None:
                 "INPUTS & DATA",
                 SLATE,
                 LIGHT_SLATE,
-                "Even with public labor data, what data-provenance or licensing checks should happen before uploading into Replit?",
+                "What data-risk, provenance, or licensing checks should happen before uploading labor datasets into Replit?",
             ),
             (
                 "PROCESS & METHODS",
                 GARNET,
                 LIGHT_GARNET,
-                "How do you verify “vibe-coded” simulation math—and what Git/version trail ties a live dashboard to your published paper?",
+                "How do you verify “vibe-coded” simulation math—and how would you track changes to keep a live dashboard tied to your paper?",
             ),
             (
                 "OUTPUTS & DISCLOSURE",
@@ -2055,7 +2055,7 @@ def build_slide_11(prs: Presentation, slide_num: int = 13) -> None:
             "team plans to evaluate and publish outcomes with Springer and Sage."
         ),
         facts=[
-            ("DATA & RISK", "Youth mental health\nqueries (high risk)"),
+            ("DATA SOURCE", "Youth mental health\nqueries & referrals"),
             ("AI TOOL & ROLE", "Google Gemini — custom\nreferral & triage bot"),
             ("SPONSOR & PARTNER", "Discretionary funds\n+ Florida Dept. of Health"),
             ("TARGET VENUES", "Springer & Sage"),
@@ -2065,7 +2065,7 @@ def build_slide_11(prs: Presentation, slide_num: int = 13) -> None:
                 "INPUTS & DATA",
                 SLATE,
                 LIGHT_SLATE,
-                "What IRB, privacy, and data-retention guardrails are required before young adults enter mental health queries into Gemini?",
+                "How would you classify the data risk here—and what IRB, privacy, and retention guardrails are needed before using Gemini?",
             ),
             (
                 "PROCESS & METHODS",
@@ -2092,12 +2092,12 @@ def build_slide_12(prs: Presentation, slide_num: int = 14) -> None:
         accent=TEAL,
         scenario=(
             "An NIH/NIA-funded study examines social network effects on elderly quality "
-            "of life using sensitive cell phone mobility data alongside qualitative "
-            "surveys and interviews. The team uses Claude Code directly in its project "
-            "folder for analytics support and to generate composite qualitative cases."
+            "of life using cell phone mobility data alongside qualitative surveys and "
+            "interviews. The team uses Claude Code directly in its project folder for "
+            "analytics support and to generate composite qualitative cases."
         ),
         facts=[
-            ("DATA & RISK", "Cell mobility + interviews\n(high risk / PII)"),
+            ("DATA SOURCE", "Cell phone mobility logs\n+ surveys & interviews"),
             ("AI TOOL & ROLE", "Claude Code — analytics\n& composite cases"),
             ("SPONSOR", "NIH / National Institute\non Aging (federal)"),
             ("TARGET VENUES", "TBD (NIH Data Mgmt &\nSharing expectations)"),
@@ -2107,13 +2107,13 @@ def build_slide_12(prs: Presentation, slide_num: int = 14) -> None:
                 "INPUTS & DATA",
                 SLATE,
                 LIGHT_SLATE,
-                "Can identifiable mobility traces or interview transcripts be exposed to Claude Code—and what protections does NIH require?",
+                "What data-risk and privacy rules apply to mobility traces and interviews before using Claude Code—and what does NIH expect?",
             ),
             (
                 "PROCESS & METHODS",
                 GARNET,
                 LIGHT_GARNET,
-                "How do Git diffs let the PI audit multi-file agentic edits, and how do you keep real transcripts separate from AI composites?",
+                "How should the PI audit multi-file edits made by an AI agent—and how do you keep real transcripts separate from AI composites?",
             ),
             (
                 "OUTPUTS & DISCLOSURE",
