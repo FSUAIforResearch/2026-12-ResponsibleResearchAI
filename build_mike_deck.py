@@ -33,6 +33,7 @@ OUTPUT_PPTX = BASE_DIR / "Slidedeck_Mike.pptx"
 ICONS_DIR = BASE_DIR / "assets" / "icons"
 
 NS_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+NS_P = "http://schemas.openxmlformats.org/presentationml/2006/main"
 
 
 @dataclass(frozen=True)
@@ -332,6 +333,110 @@ def add_connector_arrow(
             tail.set("w", arrow_w)
             tail.set("len", arrow_len)
     return conn
+
+
+def spids_between(slide, start_idx: int, end_idx: int | None = None) -> list[int]:
+    """Return OOXML shape IDs for all shapes added in slice [start_idx:end_idx]."""
+    shapes = list(slide.shapes)
+    return [shp.shape_id for shp in shapes[start_idx:end_idx]]
+
+
+def add_appear_animations(slide, click_groups: Sequence[Sequence[int]]) -> None:
+    """Attach canonical OOXML Instant Appear (<p:timing>) click groups to a slide.
+
+    Uses standard ISO/IEC 29500 PresentationML presetID="1" (Appear) with
+    nodeType="clickEffect" on the first shape of each click group and
+    nodeType="withEffect" on all remaining shapes in the same group — the most
+    reliable animation format across both Google Slides and Microsoft PowerPoint.
+    """
+    valid_groups = [list(g) for g in click_groups if g]
+    if not valid_groups:
+        return
+
+    sld = slide._element
+    existing = sld.find(f"{{{NS_P}}}timing")
+    if existing is not None:
+        sld.remove(existing)
+
+    def _p(tag: str, parent=None, **attrib):
+        el = etree.Element(f"{{{NS_P}}}{tag}", **attrib) if parent is None else etree.SubElement(parent, f"{{{NS_P}}}{tag}", **attrib)
+        return el
+
+    next_id = 1
+
+    def _uid() -> str:
+        nonlocal next_id
+        val = str(next_id)
+        next_id += 1
+        return val
+
+    timing = _p("timing")
+    tn_lst = _p("tnLst", timing)
+    root_par = _p("par", tn_lst)
+    root_ctn = _p("cTn", root_par, id=_uid(), dur="indefinite", restart="never", nodeType="tmRoot")
+    root_children = _p("childTnLst", root_ctn)
+
+    seq = _p("seq", root_children, concurrent="1", nextAc="seek")
+    seq_ctn = _p("cTn", seq, id=_uid(), dur="indefinite", nodeType="mainSeq")
+    seq_children = _p("childTnLst", seq_ctn)
+
+    for spids in valid_groups:
+        click_par = _p("par", seq_children)
+        click_ctn = _p("cTn", click_par, id=_uid(), fill="hold")
+        st_outer = _p("stCondLst", click_ctn)
+        _p("cond", st_outer, delay="indefinite")
+        click_children = _p("childTnLst", click_ctn)
+
+        inner_par = _p("par", click_children)
+        inner_ctn = _p("cTn", inner_par, id=_uid(), fill="hold")
+        st_inner = _p("stCondLst", inner_ctn)
+        _p("cond", st_inner, delay="0")
+        inner_children = _p("childTnLst", inner_ctn)
+
+        for idx, spid in enumerate(spids):
+            eff_par = _p("par", inner_children)
+            eff_ctn = _p(
+                "cTn",
+                eff_par,
+                id=_uid(),
+                presetID="1",
+                presetClass="entr",
+                presetSubtype="0",
+                fill="hold",
+                grpId="0",
+                nodeType="clickEffect" if idx == 0 else "withEffect",
+            )
+            st_eff = _p("stCondLst", eff_ctn)
+            _p("cond", st_eff, delay="0")
+            eff_children = _p("childTnLst", eff_ctn)
+
+            set_el = _p("set", eff_children)
+            cbhvr = _p("cBhvr", set_el)
+            set_ctn = _p("cTn", cbhvr, id=_uid(), dur="1", fill="hold")
+            st_set = _p("stCondLst", set_ctn)
+            _p("cond", st_set, delay="0")
+            tgt_el = _p("tgtEl", cbhvr)
+            _p("spTgt", tgt_el, spid=str(spid))
+            attr_lst = _p("attrNameLst", cbhvr)
+            attr_name = _p("attrName", attr_lst)
+            attr_name.text = "style.visibility"
+            to_el = _p("to", set_el)
+            _p("strVal", to_el, val="visible")
+
+    prev_lst = _p("prevCondLst", seq)
+    prev_cond = _p("cond", prev_lst, evt="onPrev", delay="0")
+    _p("sldTgt", _p("tgtEl", prev_cond))
+
+    next_lst = _p("nextCondLst", seq)
+    next_cond = _p("cond", next_lst, evt="onNext", delay="0")
+    _p("sldTgt", _p("tgtEl", next_cond))
+
+    # Insert <p:timing> strictly before <p:extLst> per ISO/IEC 29500 <p:sld> child order
+    ext_lst = sld.find(f"{{{NS_P}}}extLst")
+    if ext_lst is not None:
+        sld.insert(list(sld).index(ext_lst), timing)
+    else:
+        sld.append(timing)
 
 
 def add_icon(
@@ -721,6 +826,7 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
     left_x = 0.65
     right_x = 0.65 + 6.61  # 7.26 -> right edge 12.68
 
+    # Left panel + 4 standard rows (visible immediately on slide entry)
     body_top = add_panel_with_header(
         slide, left_x, panel_top, panel_w, panel_h,
         title="STANDARD RESEARCH METHODS",
@@ -734,20 +840,6 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
         badge_text_color=WHITE,
         badge_border=BORDER_SLATE,
         badge_w=1.34,
-    )
-    add_panel_with_header(
-        slide, right_x, panel_top, panel_w, panel_h,
-        title="AI-INTEGRATED METHODS",
-        header_fill=GARNET,
-        body_fill=LIGHT_BG,
-        border=BORDER_GARNET,
-        border_pt=1.2,
-        header_h=0.54,
-        title_size=11.5,
-        badge_text="Log in real time",
-        badge_fill=GOLD,
-        badge_text_color=DARK_GARNET,
-        badge_w=1.38,
     )
 
     left_rows = [
@@ -770,8 +862,6 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
     for i in range(4):
         ry = row_start_y + i * (row_h + row_gap)
         cy = ry + row_h / 2
-
-        # Left sub-card
         ltitle, lsub, licon = left_rows[i]
         add_rect(slide, left_x + 0.18, ry, panel_w - 0.36, row_h, fill=WHITE, border=BORDER, border_pt=1.0, rounded=True, radius=0.14)
         add_rect(slide, left_x + 0.18, ry + 0.04, 0.08, row_h - 0.08, fill=SLATE, border=None)
@@ -782,13 +872,29 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
         add_textbox(slide, left_x + 0.98, ry + 0.08, 4.10, 0.28, text=ltitle, font_name=FONT_HEAD, font_size=12.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
         add_textbox(slide, left_x + 0.98, ry + 0.36, 4.10, 0.24, text=lsub, font_name=FONT_BODY, font_size=10.2, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
 
-        # Center Gold connector arrow (1-to-1 parity)
+    # CLICK 1: Right AI-Integrated Methods panel + Gold arrows + 4 AI rows
+    m_click1 = len(slide.shapes)
+    add_panel_with_header(
+        slide, right_x, panel_top, panel_w, panel_h,
+        title="AI-INTEGRATED METHODS",
+        header_fill=GARNET,
+        body_fill=LIGHT_BG,
+        border=BORDER_GARNET,
+        border_pt=1.2,
+        header_h=0.54,
+        title_size=11.5,
+        badge_text="Log in real time",
+        badge_fill=GOLD,
+        badge_text_color=DARK_GARNET,
+        badge_w=1.38,
+    )
+    for i in range(4):
+        ry = row_start_y + i * (row_h + row_gap)
+        cy = ry + row_h / 2
         add_connector_arrow(
             slide, left_x + panel_w + 0.14, cy, right_x - 0.14, cy,
             color=GOLD_ARROW, width_pt=2.8, arrow_w="med", arrow_len="med",
         )
-
-        # Right sub-card
         rtitle, rsub, rcol, ricon = right_rows[i]
         add_rect(slide, right_x + 0.18, ry, panel_w - 0.36, row_h, fill=WHITE, border=BORDER, border_pt=1.0, rounded=True, radius=0.14)
         add_rect(slide, right_x + 0.18, ry + 0.04, 0.09, row_h - 0.08, fill=rcol, border=None)
@@ -799,7 +905,8 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
         add_textbox(slide, right_x + 0.98, ry + 0.08, 4.10, 0.28, text=rtitle, font_name=FONT_HEAD, font_size=12.2, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE)
         add_textbox(slide, right_x + 0.98, ry + 0.36, 4.10, 0.24, text=rsub, font_name=FONT_BODY, font_size=10.2, color=MUTED, valign=MSO_ANCHOR.MIDDLE)
 
-    # Bottom Strip: 4 Real-World "Don't wait for:" Triggers
+    # CLICK 2: Bottom Strip — 4 Real-World "Don't wait for:" Triggers
+    m_click2 = len(slide.shapes)
     strip_y = panel_top + panel_h + 0.20
     strip_h = 0.88
     strip_cy = strip_y + strip_h / 2
@@ -832,6 +939,8 @@ def build_slide_2(prs: Presentation, slide_num: int = 3) -> None:
             slide, cx0 + 0.60, strip_cy - 0.18, chip_w - 0.66, 0.36,
             text=tlbl, font_name=FONT_HEAD, font_size=10.6, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE, margin_lr=0.02,
         )
+
+    add_appear_animations(slide, [spids_between(slide, m_click1, m_click2), spids_between(slide, m_click2)])
 
 
 def build_slide_3(prs: Presentation, slide_num: int = 4) -> None:
@@ -866,7 +975,8 @@ def build_slide_3(prs: Presentation, slide_num: int = 4) -> None:
     r_ex.font.italic = True
     apply_color(r_ex.font.color, MUTED)
 
-    # --- ZONE 2: OPEN HORIZONTAL 1 -> 2 -> 3 -> 4 MILESTONE TIMELINE ---
+    # --- CLICK 1: OPEN HORIZONTAL 1 -> 2 -> 3 -> 4 MILESTONE TIMELINE ---
+    m_click1 = len(slide.shapes)
     add_textbox(
         slide, 0.65, 2.40, 12.03, 0.28,
         text="LOG ONLY THE MILESTONES AI TOUCHED",
@@ -909,7 +1019,8 @@ def build_slide_3(prs: Presentation, slide_num: int = 4) -> None:
             text=msave, font_name=FONT_BODY, font_size=12.4, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP, line_spacing=1.22,
         )
 
-    # --- BOTTOM STRIP: SINGLE-LINE RULE OF THUMB ---
+    # --- CLICK 2: SINGLE-LINE RULE OF THUMB ---
+    m_click2 = len(slide.shapes)
     b3_y = 5.94
     b3_h = 0.66
     add_rect(slide, 0.65, b3_y, 12.03, b3_h, fill=LIGHT_GOLD, border=GOLD, border_pt=1.2, rounded=True, radius=0.22)
@@ -922,6 +1033,8 @@ def build_slide_3(prs: Presentation, slide_num: int = 4) -> None:
         text="If AI shaped your methods, data, analysis, or published text — log it once.",
         font_name=FONT_HEAD, font_size=12.4, bold=True, color=INK, valign=MSO_ANCHOR.MIDDLE,
     )
+
+    add_appear_animations(slide, [spids_between(slide, m_click1, m_click2), spids_between(slide, m_click2)])
 
 
 def build_slide_4(prs: Presentation, slide_num: int = 5) -> None:
@@ -1004,8 +1117,9 @@ def build_slide_4(prs: Presentation, slide_num: int = 5) -> None:
     )
 
     # =========================================================================
-    # COLUMN 2: SAVE NAMED VERSIONS (Word / Google Docs — Zero Redundant Badges)
+    # CLICK 1 — COLUMN 2: SAVE NAMED VERSIONS (Word / Google Docs)
     # =========================================================================
+    m_click1 = len(slide.shapes)
     x2 = col_xs[1]
     b2 = add_panel_with_header(
         slide, x2, cy, cw, ch,
@@ -1072,8 +1186,9 @@ def build_slide_4(prs: Presentation, slide_num: int = 5) -> None:
     apply_color(r_ins.font.color, TEAL)
 
     # =========================================================================
-    # COLUMN 3: PLAN, STORE & ARCHIVE (3 Crisp Lifecycle Cards)
+    # CLICK 2 — COLUMN 3: PLAN, STORE & ARCHIVE (3 Crisp Lifecycle Cards)
     # =========================================================================
+    m_click2 = len(slide.shapes)
     x3 = col_xs[2]
     b3 = add_panel_with_header(
         slide, x3, cy, cw, ch,
@@ -1115,6 +1230,8 @@ def build_slide_4(prs: Presentation, slide_num: int = 5) -> None:
                 slide, mid_x, ay + ah + 0.04, mid_x, ay + ah + agap - 0.04,
                 color=GOLD_ARROW, width_pt=2.0, arrow_w="sm", arrow_len="sm",
             )
+
+    add_appear_animations(slide, [spids_between(slide, m_click1, m_click2), spids_between(slide, m_click2)])
 
 
 def build_slide_5(prs: Presentation, slide_num: int = 6) -> None:
@@ -1175,7 +1292,8 @@ def build_slide_5(prs: Presentation, slide_num: int = 6) -> None:
         font_size=9.6, rounded=True, radius=0.28,
     )
 
-    # === RIGHT PANEL: Git Branch Rail + Clean Diff ===
+    # === CLICK 1 — RIGHT PANEL: Git Branch Rail + Clean Diff + Citation ===
+    m_click1 = len(slide.shapes)
     rx, rw = 6.06, 6.62
     rtop = add_panel_with_header(
         slide, rx, panel_y, rw, panel_h,
@@ -1242,6 +1360,8 @@ def build_slide_5(prs: Presentation, slide_num: int = 6) -> None:
         slide,
         "Bridgeford et al. (2026), PLOS Comp Biol — use Git commits as safety nets to review & revert AI edits.",
     )
+
+    add_appear_animations(slide, [spids_between(slide, m_click1)])
 
 
 # ---------------------------------------------------------------------------
@@ -1326,7 +1446,13 @@ def build_slide_6(prs: Presentation, slide_num: int = 7) -> None:
         font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # === RIGHT PANEL: 3 Headline Accuracy Bars + Open Figshare Archive ===
+    add_citation_bar(
+        slide,
+        "Gougherty & Clipp (2024), npj Biodiversity 3:13 (DOI: 10.1038/s44185-024-00043-9)",
+    )
+
+    # === CLICK 1 — RIGHT PANEL: 3 Headline Accuracy Bars + Open Figshare Archive ===
+    m_click1 = len(slide.shapes)
     rx, rw = 6.80, 5.88
     add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
     add_textbox(
@@ -1391,10 +1517,7 @@ def build_slide_6(prs: Presentation, slide_num: int = 7) -> None:
             font_size=9.4, rounded=True, radius=0.22,
         )
 
-    add_citation_bar(
-        slide,
-        "Gougherty & Clipp (2024), npj Biodiversity 3:13 (DOI: 10.1038/s44185-024-00043-9)",
-    )
+    add_appear_animations(slide, [spids_between(slide, m_click1)])
 
 
 def build_slide_7(prs: Presentation, slide_num: int = 8) -> None:
@@ -1475,7 +1598,13 @@ def build_slide_7(prs: Presentation, slide_num: int = 8) -> None:
         font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # === RIGHT PANEL: 3-Bar Word Error Rate Chart + Open GitHub Package ===
+    add_citation_bar(
+        slide,
+        "Humphries, Leddy, Downton et al. (2025), Historical Methods 58(3):175–193 (DOI: 10.1080/01615440.2025.2500309)",
+    )
+
+    # === CLICK 1 — RIGHT PANEL: 3-Bar Word Error Rate Chart + Open GitHub Package ===
+    m_click1 = len(slide.shapes)
     rx, rw = 6.80, 5.88
     add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
     add_textbox(
@@ -1534,10 +1663,7 @@ def build_slide_7(prs: Presentation, slide_num: int = 8) -> None:
             font_size=9.2, rounded=True, radius=0.22,
         )
 
-    add_citation_bar(
-        slide,
-        "Humphries, Leddy, Downton et al. (2025), Historical Methods 58(3):175–193 (DOI: 10.1080/01615440.2025.2500309)",
-    )
+    add_appear_animations(slide, [spids_between(slide, m_click1)])
 
 
 def build_slide_8(prs: Presentation, slide_num: int = 9) -> None:
@@ -1618,7 +1744,13 @@ def build_slide_8(prs: Presentation, slide_num: int = 9) -> None:
         font_size=9.4, italic=True, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # === RIGHT PANEL: Real 2-Bar Percentage Split + Open OSF Package (Zero ML Jargon) ===
+    add_citation_bar(
+        slide,
+        "Than, Fan, Law, Nelson & McCall (2025), Sociological Methods & Research 54(3):849–888 (DOI: 10.1177/00491241251339188)",
+    )
+
+    # === CLICK 1 — RIGHT PANEL: Real 2-Bar Percentage Split + Open OSF Package ===
+    m_click1 = len(slide.shapes)
     rx, rw = 6.80, 5.88
     add_rect(slide, rx, py, rw, ph, fill=WHITE, border=BORDER, border_pt=1.2, rounded=True, radius=0.05)
     add_textbox(
@@ -1686,10 +1818,7 @@ def build_slide_8(prs: Presentation, slide_num: int = 9) -> None:
             font_size=9.2, rounded=True, radius=0.22,
         )
 
-    add_citation_bar(
-        slide,
-        "Than, Fan, Law, Nelson & McCall (2025), Sociological Methods & Research 54(3):849–888 (DOI: 10.1177/00491241251339188)",
-    )
+    add_appear_animations(slide, [spids_between(slide, m_click1)])
 
 
 def build_slide_9(prs: Presentation, slide_num: int = 10) -> None:
@@ -1728,7 +1857,8 @@ def build_slide_9(prs: Presentation, slide_num: int = 10) -> None:
             text=hsub, font_size=11.6, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP, line_spacing=1.18,
         )
 
-    # Bottom Garnet Handoff Hero Banner (already native, now theme-bound)
+    # CLICK 1: Bottom Garnet Takeaway Banner + Repo Trail + Quick Q&A
+    m_click1 = len(slide.shapes)
     by = 4.44
     bh = 2.18
     add_rect(slide, 0.65, by, 12.03, bh, fill=GARNET, border=None, rounded=False)
@@ -1773,6 +1903,8 @@ def build_slide_9(prs: Presentation, slide_num: int = 10) -> None:
         text="Questions?",
         fill=GOLD, text_color=DARK_GARNET, font_size=17.5, rounded=True, radius=0.22,
     )
+
+    add_appear_animations(slide, [spids_between(slide, m_click1)])
 
 
 def build_case_study_slide(
