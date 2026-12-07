@@ -1760,44 +1760,33 @@ def build_slide_8(prs: Presentation, slide_num: int = 9) -> None:
     )
 
     # Clean 2-bar single-scale percentage chart (74-91% unanimous vs. 9-26% disagreements)
-    base_y = py + 2.22
-    max_h = 1.44
+    base_y = py + 2.48
+    max_h = 1.56
     add_connector_arrow(slide, rx + 0.56, base_y, rx + rw - 0.56, base_y, color=BORDER, width_pt=1.2, end_arrow=False)
 
     triage_bars = [
-        ("Unanimous Agreement", "Models agree — audit sample", 0.83, "74–91%", TEAL, None),
-        ("Model Disagreements", "Ambiguous cases hand-coded", 0.22, "9–26%", ORANGE_FLAG, "Human review!"),
+        ("Unanimous\nAgreement", 0.83, "74–91%", TEAL, None),
+        ("Model\nDisagreements", 0.22, "9–26%", ORANGE_FLAG, "Human review!"),
     ]
     bar_xs = [rx + 1.66, rx + 4.22]
     bw = 1.18
-    for (blbl, bsub, val, vtxt, bcol, flag_txt), bx in zip(triage_bars, bar_xs):
+    for (blbl, val, vtxt, bcol, flag_txt), bx in zip(triage_bars, bar_xs):
         bh = val * max_h
         add_rect(slide, bx - bw / 2, base_y - bh, bw, bh, fill=bcol, border=None, rounded=True, radius=0.08)
         pct_y = base_y - bh - (0.56 if flag_txt else 0.36)
         add_textbox(
             slide, bx - 0.90, pct_y, 1.80, 0.32,
-            text=vtxt, font_name=FONT_HEAD, font_size=14.2, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+            text=vtxt, font_name=FONT_HEAD, font_size=14.6, bold=True, color=bcol, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
         )
         if flag_txt:
             add_textbox(
                 slide, bx - 0.90, base_y - bh - 0.28, 1.80, 0.24,
-                text=flag_txt, font_name=FONT_HEAD, font_size=9.4, bold=True, color=RED_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
+                text=flag_txt, font_name=FONT_HEAD, font_size=9.6, bold=True, color=RED_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.BOTTOM,
             )
         add_textbox(
-            slide, bx - 1.18, base_y + 0.08, 2.36, 0.26,
-            text=blbl, font_name=FONT_HEAD, font_size=10.4, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+            slide, bx - 1.10, base_y + 0.08, 2.20, 0.46,
+            text=blbl, font_name=FONT_HEAD, font_size=10.4, bold=True, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP,
         )
-        add_textbox(
-            slide, bx - 1.18, base_y + 0.34, 2.36, 0.24,
-            text=bsub, font_size=9.0, color=MUTED, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-        )
-
-    # Quiet 1-line open-source equivalence note
-    add_textbox(
-        slide, rx + 0.26, py + 2.94, rw - 0.52, 0.26,
-        text="Local open-source models (Llama 3, Gemma 2) matched GPT-4 accuracy",
-        font_name=FONT_HEAD, font_size=9.4, bold=True, color=SLATE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-    )
 
     # Bottom Open Replication Package Box (3 roomy pills matching Slides 6 & 7)
     opy = py + ph - 1.16
