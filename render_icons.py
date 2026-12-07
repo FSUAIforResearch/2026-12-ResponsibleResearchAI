@@ -6,7 +6,7 @@ OOXML <a:blip r:embed="..."/> and import cleanly into Google Slides, Microsoft
 PowerPoint (including open/edit/save round-trips), Keynote, and Quick Look.
 
 Run via:
-    uv run --with resvg-py python3 render_icons.py
+    uv run --with resvg-py --with segno python3 render_icons.py
 """
 
 from __future__ import annotations
@@ -17,6 +17,9 @@ from pathlib import Path
 
 ICONS_DIR = Path(__file__).resolve().parent / "assets" / "icons"
 ICONS_DIR.mkdir(parents=True, exist_ok=True)
+
+# Public GitHub repository for this presentation's AI trail (encoded into qr_repo)
+REPO_URL = "https://github.com/FSUAIforResearch/2026-12-ResponsibleResearchAI"
 
 # FSU Creative Theme Colors
 GARNET = "#782F40"
@@ -353,6 +356,23 @@ def render_png_icon(svg_path: Path, png_path: Path, vb_w: int, vb_h: int) -> Non
     raise RuntimeError("Need either `resvg-py` (`uv run --with resvg-py`) or `inkscape` to generate PNG icons.")
 
 
+def render_qr_code(url: str, name: str = "qr_repo") -> None:
+    """Generate crisp pixel-exact SVG + high-res PNG QR code for the public Git repo."""
+    try:
+        import segno  # type: ignore
+    except ImportError as exc:
+        raise RuntimeError(
+            "Need `segno` (`uv run --with resvg-py --with segno python3 render_icons.py`) to generate the QR code."
+        ) from exc
+
+    qr = segno.make(url, error="m")
+    svg_path = ICONS_DIR / f"{name}.svg"
+    png_path = ICONS_DIR / f"{name}.png"
+    # High-contrast dark ink on crisp white with border=2 quiet zone for room-distance scanning
+    qr.save(str(svg_path), scale=12, border=2, dark="#1A1D20", light="#FFFFFF")
+    qr.save(str(png_path), scale=16, border=2, dark="#1A1D20", light="#FFFFFF")
+
+
 def main() -> None:
     print(f"Rendering {len(ICONS)} standalone SVG sources + 512x512 transparent PNG icons into {ICONS_DIR}")
     for name, (body, vb_w, vb_h) in ICONS.items():
@@ -360,7 +380,8 @@ def main() -> None:
         png_path = ICONS_DIR / f"{name}.png"
         svg_path.write_text(svg_wrap(body, vb_w, vb_h), encoding="utf-8")
         render_png_icon(svg_path, png_path, vb_w, vb_h)
-    print(f"Generated {len(ICONS)} SVG + high-res PNG icon pairs successfully.")
+    render_qr_code(REPO_URL, "qr_repo")
+    print(f"Generated {len(ICONS)} icon pairs + qr_repo QR code ({REPO_URL}) successfully.")
 
 
 if __name__ == "__main__":

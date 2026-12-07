@@ -1857,51 +1857,73 @@ def build_slide_9(prs: Presentation, slide_num: int = 10) -> None:
             text=hsub, font_size=11.6, color=INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP, line_spacing=1.18,
         )
 
-    # CLICK 1: Bottom Garnet Takeaway Banner + Repo Trail + Quick Q&A
+    # CLICK 1: Bottom Garnet Takeaway Banner + Public GitHub Repo + QR Code + Quick Q&A
     m_click1 = len(slide.shapes)
+    repo_url = "https://github.com/FSUAIforResearch/2026-12-ResponsibleResearchAI"
+    repo_display = "github.com/FSUAIforResearch/2026-12-ResponsibleResearchAI"
     by = 4.44
     bh = 2.18
     add_rect(slide, 0.65, by, 12.03, bh, fill=GARNET, border=None, rounded=False)
     add_rect(slide, 0.65, by, 12.03, 0.09, fill=GOLD, border=None)
 
+    # Zone 1 (Left): Takeaway headline + public GitHub repository link box
     add_textbox(
-        slide, 1.00, by + 0.22, 7.35, 1.04,
+        slide, 0.96, by + 0.18, 6.96, 0.96,
         text="You can’t responsibly disclose or defend\nyour outputs if you didn’t track your process.",
-        font_name=FONT_HEAD, font_size=20.5, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.16,
+        font_name=FONT_HEAD, font_size=19.2, bold=True, color=WHITE, valign=MSO_ANCHOR.MIDDLE, line_spacing=1.15,
     )
-    # Editable placeholder box for the presentation's own Git repository link
-    add_rect(
-        slide, 1.00, by + 1.38, 7.30, 0.56,
-        fill=DARK_GARNET, border=GOLD, border_pt=0.9, rounded=True, radius=0.18,
+    repo_box = add_rect(
+        slide, 0.96, by + 1.24, 6.96, 0.74,
+        fill=DARK_GARNET, border=GOLD, border_pt=1.0, rounded=True, radius=0.16,
     )
-    tb_repo = add_textbox(slide, 1.18, by + 1.40, 6.96, 0.52, valign=MSO_ANCHOR.MIDDLE)
-    p_repo = tb_repo.text_frame.paragraphs[0]
-    r_rlbl = p_repo.add_run()
-    r_rlbl.text = "See this deck’s AI trail (Git):   "
+    repo_box.click_action.hyperlink.address = repo_url
+    tb_repo = add_textbox(slide, 1.14, by + 1.27, 6.62, 0.68, valign=MSO_ANCHOR.MIDDLE)
+    tf_repo = tb_repo.text_frame
+    p_rlbl = tf_repo.paragraphs[0]
+    p_rlbl.line_spacing = 1.08
+    r_rlbl = p_rlbl.add_run()
+    r_rlbl.text = "See this deck’s public AI trail (GitHub):"
     r_rlbl.font.name = FONT_HEAD
-    r_rlbl.font.size = Pt(11.2)
+    r_rlbl.font.size = Pt(10.2)
     r_rlbl.font.bold = True
     apply_color(r_rlbl.font.color, GOLD)
 
-    r_rurl = p_repo.add_run()
-    r_rurl.text = "[insert GitHub repo link]"
+    p_rurl = tf_repo.add_paragraph()
+    p_rurl.space_before = Pt(2)
+    p_rurl.line_spacing = 1.08
+    r_rurl = p_rurl.add_run()
+    r_rurl.text = repo_display
     r_rurl.font.name = FONT_MONO
     r_rurl.font.size = Pt(11.0)
+    r_rurl.font.bold = True
     apply_color(r_rurl.font.color, WHITE)
 
-    # Vertical gold divider
-    add_rect(slide, 8.68, by + 0.34, 0.03, bh - 0.60, fill=GOLD, border=None)
-
-    # Right Q&A Callout
+    # Zone 2 (Center-Right): Crisp scannable QR code card for the public Git repo
+    add_rect(
+        slide, 8.16, by + 0.24, 1.48, 1.48,
+        fill=WHITE, border=GOLD, border_pt=1.2, rounded=True, radius=0.08,
+    )
+    qr_pic = add_icon(slide, "qr_repo", 8.23, by + 0.31, 1.34, 1.34)
+    qr_pic.click_action.hyperlink.address = repo_url
     add_textbox(
-        slide, 8.95, by + 0.42, 3.45, 0.40,
+        slide, 8.06, by + 1.76, 1.68, 0.26,
+        text="Scan for Git repo",
+        font_name=FONT_HEAD, font_size=9.4, bold=True, color=GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+    )
+
+    # Vertical gold divider
+    add_rect(slide, 9.90, by + 0.30, 0.03, bh - 0.54, fill=GOLD, border=None)
+
+    # Zone 3 (Right): Q&A Callout
+    add_textbox(
+        slide, 10.14, by + 0.44, 2.26, 0.38,
         text="QUICK Q&A",
-        font_name=FONT_HEAD, font_size=12.4, bold=True, color=GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
+        font_name=FONT_HEAD, font_size=12.0, bold=True, color=GOLD, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
     )
     add_label_shape(
-        slide, 9.10, by + 0.94, 3.15, 0.72,
+        slide, 10.17, by + 0.94, 2.20, 0.68,
         text="Questions?",
-        fill=GOLD, text_color=DARK_GARNET, font_size=17.5, rounded=True, radius=0.22,
+        fill=GOLD, text_color=DARK_GARNET, font_size=16.5, rounded=True, radius=0.22,
     )
 
     add_appear_animations(slide, [spids_between(slide, m_click1)])

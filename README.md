@@ -10,7 +10,7 @@ In keeping with the presentation's own core message, this repository tracks the 
 | :--- | :--- |
 | [initial_instructions.md](./initial_instructions.md) | Workshop run-of-show and facilitator topic assignments |
 | [Slidedeck.pptx](./Slidedeck.pptx) | Base FSU Creative Theme PowerPoint template (kept intact; used as input by `build_mike_deck.py`) |
-| [render_icons.py](./render_icons.py) | Generates 24 standalone 64×64 SVG icon sources and high-res 512×512 transparent PNG icons into `assets/icons/` for full PowerPoint + Google Slides compatibility |
+| [render_icons.py](./render_icons.py) | Generates 24 standalone 64×64 SVG/PNG icons plus a crisp scannable GitHub repo QR code (`qr_repo.png`) into `assets/icons/` for full PowerPoint + Google Slides compatibility |
 | [build_mike_deck.py](./build_mike_deck.py) | Assembles the 15-slide fully editable PowerPoint deck (`Slidedeck_Mike.pptx` — Part 1 ITS cover, Part 2 AI for Research cover + 8 slides, Part 3 RISE cover, and Afternoon Case Studies cover + 3 full-page Case Study slides) using native PowerPoint shapes, connectors, FSU theme color bindings, and high-res transparent PNG icons (without slide notes) |
 | [mike_facilitator_guide.md](./mike_facilitator_guide.md) | 10-minute pacing cue sheet, verified English-language literature sheet (DOIs & open repos), afternoon case study probes, and a copy-paste AI Use Log template |
 | [paper_summaries/](./paper_summaries/) | Per-paper summaries of all 6 recommended references focusing on AI methodology, verification practices, and author self-disclosure |
@@ -22,8 +22,8 @@ In keeping with the presentation's own core message, this repository tracks the 
 Requires [`uv`](https://docs.astral.sh/uv/) (Python dependencies are resolved automatically on run):
 
 ```bash
-# 1. Generate standalone SVG icon sources + 512x512 transparent PNGs into assets/icons/
-uv run --with resvg-py python3 render_icons.py
+# 1. Generate standalone SVG/PNG icons + GitHub repo QR code into assets/icons/
+uv run --with resvg-py --with segno python3 render_icons.py
 
 # 2. Build fully editable Slidedeck_Mike.pptx from Slidedeck.pptx + assets/icons/
 uv run --with python-pptx python3 build_mike_deck.py

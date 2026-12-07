@@ -1,6 +1,6 @@
 # Session History Summary — December 6, 2026: Literature Trilogy Polish, Office Covers, Dedicated Case Studies & Animations
 
-- **Date:** December 6, 2026 (00:02–22:42 EST)
+- **Date:** December 6, 2026 (00:02–22:50 EST)
 - **Human Author / Reviewer:** Mike
 - **AI Assistant / Environment:** Antigravity CLI (Gemini)
 - **Goal:** Unify the STEM/Humanities/Social Sciences literature trilogy visually, polish the closing takeaway slide with a Git AI-trail link slot, expand the afternoon case studies into 3 dedicated de-scaffolded discussion slides, add matching office/session cover slides (15 slides total), add minimal Google Slides–safe click animations, and split session logs by day.
@@ -28,6 +28,7 @@
 | **22:19–22:26** | Minimal OOXML Animations (Slides 3–10) | Requested minimal animations for each slide via clarifying Q&A (**Human decisions:** **Instant Appear** only, 1–2 punchline clicks on AI for Research content slides 3–10 only, 0 animations on covers & case studies, Google Slides compatible). | Implemented canonical ISO/IEC 29500 `<p:timing>` Instant Appear (`presetID="1"`) click groups via `add_appear_animations()` in [build_mike_deck.py](../build_mike_deck.py): **11 clicks total** (`2, 2, 2, 1, 1, 1, 1, 1` across Slides 3–10). |
 | **22:34–22:37** | Case Study Prompt De-Scaffolding (Slides 13–15) | **Human review catch:** Requested removing pre-identified risk levels and pre-identified tracking tools (e.g., `Git`) from the Case Study slides so tables diagnose risk and select tracking workflows themselves. | Renamed `DATA & RISK` → `DATA SOURCE`, removed `(low sensitivity)`, `(high risk)`, `(high risk / PII)`, and `"sensitive"` labels, and rewrote Process & Methods prompts on Cases 1 and 3 to remain tool-agnostic. |
 | **22:42** | Daily Session Log Split | Requested splitting the growing session summaries into one file per working day. | Split session history cleanly into 4 daily files (`2026-12-01`, `2026-12-02`, `2026-12-05`, `2026-12-06`) under `sessions/` and removed the merged multi-day file. |
+| **22:46–22:50** | Public GitHub URL & Scannable QR Code (Slide 10) | Requested adding the public Git repo URL and a small scannable QR code to the closing slide. | Pulled live remote URL (`https://github.com/FSUAIforResearch/2026-12-ResponsibleResearchAI`), added `segno` QR generation (`qr_repo.svg` + high-contrast `qr_repo.png`, error correction `M`, `border=2`) to [render_icons.py](../render_icons.py), and updated Slide 10's bottom Garnet banner with the clickable repo box (`click_action.hyperlink` to preserve crisp white text over FSU's Garnet `hlink` theme color) plus a Gold-bordered `1.34"` QR card (`Scan for Git repo`). |
 
 ---
 
@@ -57,7 +58,7 @@
 ## 4. Final Verification Performed
 
 - **Automated 15-Slide OOXML & Animation Audit:** Passed with **0 issues**:
-  - `15` slides built cleanly; `0` `.svg` parts / `0` `<asvg:svgBlip>` elements; `24/24` standard `<a:blip r:embed>` PNG icon references.
+  - `15` slides built cleanly; `0` `.svg` parts / `0` `<asvg:svgBlip>` elements; `25/25` standard `<a:blip r:embed>` PNG icon references (including `qr_repo.png`).
   - `11` verified Instant Appear click steps across Slides 3–10 (`2, 2, 2, 1, 1, 1, 1, 1`), `0` animations on Slides 1, 2, 11–15, `0` duplicate/broken target `spid` IDs, and strict `<p:timing>` schema ordering before `<p:extLst>`.
   - Embeddable TrueType fonts only (`Consolas`, `Open Sans`, `Open Sans SemiBold`); `0` slide notes; `0` bounds/logo collisions; original [Slidedeck.pptx](../Slidedeck.pptx) confirmed untouched (`637,179` bytes).
 - **Visual Inspection:** Re-rendered modified slides to 1600px PNG thumbnails via `qlmanage` after each pass (Slides 1, 2, 7–15) and visually confirmed typography, alignment, chart legibility, and de-scaffolded Case Study wording.
